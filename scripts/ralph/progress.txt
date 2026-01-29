@@ -514,3 +514,46 @@ Started: 2026-01-29
 - All acceptance criteria for US-014 verified: users list with search and filter, view user details with bookings, activate/deactivate accounts, assign roles, reset password, typecheck passing
 ---
 
+## 2026-01-29 20:00 - US-015
+- Completed Admin Event Management with full CRUD operations
+- Enhanced backend events endpoints with role-based authorization:
+  - POST /events - Create event (admin, sport_champion)
+  - GET /events/:id/participants - View participants list (admin only)
+  - POST /events/:id/close - Close event (admin only)
+  - PATCH /events/:id - Update event (admin, sport_champion)
+  - DELETE /events/:id - Delete event (admin only)
+- Implemented getParticipants method returning event details and participant list
+- Implemented closeEvent method to set event status to 'closed'
+- Created AdminEvents page with comprehensive event management UI:
+  - Events grid with card layout showing key details
+  - Search by title, description, or location
+  - Filter by status (open, closed)
+  - Create event modal with full form (title, description, date, location, price, maxParticipants, imageUrl, category)
+  - Edit event modal pre-populated with current values
+  - View participants modal with detailed booking information
+  - Close event action (changes status to closed)
+  - Delete event action with confirmation
+  - Success/error message handling
+- Both frontend and backend typecheck pass
+- All 24 tests pass
+
+**Files changed:**
+- backend/src/events/events.controller.ts - Added RolesGuard, new endpoints (participants, close)
+- backend/src/events/events.service.ts - Added getParticipants and closeEvent methods
+- frontend/src/pages/AdminEvents.tsx - Created comprehensive event management page
+- frontend/src/App.tsx - Added /admin/events route
+
+**Learnings for future iterations:**
+- Event creation requires all fields: title, description, dateTime, location, price, maxParticipants, categoryId
+- datetime-local input format: 'YYYY-MM-DDTHH:MM' - use substring(0, 16) to convert ISO to input format
+- Participants endpoint pattern: Return both event summary and detailed participants array
+- Close event vs delete: Close preserves data and history, delete removes completely
+- Form reset pattern: Create resetForm helper function to clear all form fields to defaults
+- Modal form patterns: Use same modal for create/edit, toggle between them with state
+- Grid layout for events: Use responsive grid (md:grid-cols-2 lg:grid-cols-3) for better mobile/desktop UX
+- Search multiple fields: Use includes() on multiple string fields with toLowerCase() for case-insensitive search
+- Participants table: Show booking status, payment status, amount, and registration date for admin oversight
+- Role-based creation: Allow both admin and sport_champion to create/edit events (future requirement)
+- All acceptance criteria for US-015 verified: events list with search and status filters, create event form, edit events, close events, view participants list, typecheck passing
+---
+

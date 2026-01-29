@@ -72,4 +72,41 @@ export class EventsService {
     const event = await this.findOne(id);
     await this.eventsRepository.remove(event);
   }
+
+  async getParticipants(id: string) {
+    const event = await this.eventsRepository.findOne({
+      where: { id },
+      relations: ['bookings', 'bookings.user', 'bookings.user.preferredCategories'],
+    });
+
+    if (!event) {
+      throw new NotFoundException(`Event with ID ${id} not found`);
+    }
+
+    return {
+      event: {
+        id: event.id,
+        title: event.title,
+        dateTime: event.dateTime,
+        maxParticipants: event.maxParticipants,
+      },
+      participants: event.bookings.map((booking) => ({
+        bookingId: booking.id,
+        userId: booking.user.id,
+        email: booking.user.email,
+        firstName: booking.user.firstName,
+        lastName: booking.user.lastName,
+        status: booking.status,
+        paymentStatus: booking.paymentStatus,
+        amount: booking.amount,
+        createdAt: booking.createdAt,
+      })),
+    };
+  }
+
+  async closeEvent(id: string): Promise<Event> {
+    const event = await this.findOne(id);
+    event.status = 'closed';
+    return this.eventsRepository.save(event);
+  }
 }
