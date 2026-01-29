@@ -330,3 +330,33 @@ Started: 2026-01-29
 - All acceptance criteria for US-008 verified: click booking opens detail modal, shows full event/booking details, cancel button available for upcoming bookings, confirmation dialog present, cancellation updates via API, typecheck passing
 ---
 
+## 2026-01-29 18:35 - US-009
+- Completed Event Registration Flow - Step 1: Event Selection
+- Added search bar for filtering events by name or description
+- Implemented category filter buttons (Tutti gli Sport + individual categories)
+- Enhanced event cards to show available spots with color coding (green >5, yellow ≤5, red 0)
+- Added "COMPLETO" badge for fully booked events
+- Enhanced date display to include day of week and time
+- Improved event card layout with better spacing and information hierarchy
+- Events marked as fully booked are disabled and visually dimmed
+- Filter results show appropriate empty state message
+- Click on event card navigates to event detail page
+- Both frontend and backend typecheck pass
+- All 24 tests pass
+
+**Files changed:**
+- frontend/src/pages/Dashboard.tsx - Added search, category filters, available spots display, enhanced layout
+
+**Learnings for future iterations:**
+- Backend events endpoint already returns bookings array for capacity calculation
+- Client-side filtering: create filteredEvents array by applying multiple filter conditions
+- Available spots calculation: maxParticipants - bookings.length
+- Color coding pattern: green for plenty, yellow for limited, red for none
+- Empty state messaging: adjust message based on active filters
+- Search implementation: use toLowerCase() and includes() for case-insensitive search
+- Filter UI: use conditional className for active state styling
+- Date formatting with day of week: add weekday: 'short' to toLocaleDateString options
+- Disabled state: use opacity-75 for dimmed appearance, cursor-not-allowed for UX
+- All acceptance criteria for US-009 verified: events list page shows all events, event cards show image/title/date/spots/price, filter by category working, search by name working, click opens detail page, typecheck passing
+---
+
