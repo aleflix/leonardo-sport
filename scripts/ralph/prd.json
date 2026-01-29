@@ -189,19 +189,174 @@
     },
     {
       "id": "US-016",
-      "title": "PWA Configuration",
+      "title": "Event Gallery & Updates (Sport Champions)",
+      "description": "As a sport champion, I want to add photos and updates to events I manage.",
+      "acceptanceCriteria": [
+        "Sport Champion role added to user roles",
+        "Gallery management interface for assigned events",
+        "Upload multiple photos with descriptions",
+        "Create text updates/announcements for events",
+        "Updates visible on event detail page",
+        "Photos displayed in gallery carousel",
+        "Typecheck passes",
+        "Manual browser verification documented in progress"
+      ],
+      "priority": 12,
+      "passes": false,
+      "notes": "Sport Champions are editors who manage specific events"
+    },
+    {
+      "id": "US-017",
+      "title": "Calendar Invites (.ics) Generation",
+      "description": "As a user, I want to add confirmed events to my personal calendar.",
+      "acceptanceCriteria": [
+        "Download .ics file button on booking confirmation",
+        "ICS file includes event title, date, time, location, description",
+        "Compatible with Google Calendar, Outlook, Apple Calendar",
+        "Email notifications include .ics attachment",
+        "Typecheck passes"
+      ],
+      "priority": 13,
+      "passes": false,
+      "notes": "Required in commercial offer deliverables"
+    },
+    {
+      "id": "US-018",
+      "title": "Email Digest and Event Reminders",
+      "description": "As a user, I want to receive email reminders about my upcoming events.",
+      "acceptanceCriteria": [
+        "Automated email 7 days before event",
+        "Automated email 1 day before event",
+        "Weekly digest of upcoming events user is registered for",
+        "Email preferences in user profile (opt-in/opt-out)",
+        "Emails include event details and calendar invite",
+        "All tests pass"
+      ],
+      "priority": 14,
+      "passes": false,
+      "notes": "Digest email mentioned in commercial offer"
+    },
+    {
+      "id": "US-019",
+      "title": "Web Push Notifications (PWA)",
+      "description": "As a user with PWA installed, I want to receive push notifications for events.",
+      "acceptanceCriteria": [
+        "Push notification permission request on PWA install",
+        "Send notification for booking confirmation",
+        "Send notification 1 day before event",
+        "Send notification for event updates/changes",
+        "Notification settings in user profile",
+        "Works on iOS (installed PWA) and Android",
+        "Typecheck passes"
+      ],
+      "priority": 15,
+      "passes": false,
+      "notes": "Web Push mentioned in commercial offer for PWA"
+    },
+    {
+      "id": "US-020",
+      "title": "Automated Refunds/Storni",
+      "description": "As a system, I need to handle automatic refunds when bookings are cancelled.",
+      "acceptanceCriteria": [
+        "Automatic Stripe refund when user cancels booking",
+        "Automatic refund when admin cancels event",
+        "Refund tracking in booking entity",
+        "Email notification sent on refund completion",
+        "Partial refunds based on cancellation policy",
+        "Admin can manually process refunds",
+        "All tests pass",
+        "Typecheck passes"
+      ],
+      "priority": 16,
+      "passes": false,
+      "notes": "Storni automatici are explicitly required in commercial offer"
+    },
+    {
+      "id": "US-021",
+      "title": "Data Migration from Legacy System",
+      "description": "As an admin, I need to import existing users and events from the current system.",
+      "acceptanceCriteria": [
+        "Import script for users (CSV/Excel format)",
+        "Import script for events and categories",
+        "Import script for historical bookings",
+        "Validation and error reporting during import",
+        "Dry-run mode to preview imports",
+        "Admin interface to trigger imports",
+        "Import log with success/failure details",
+        "Typecheck passes"
+      ],
+      "priority": 17,
+      "passes": false,
+      "notes": "Deliverable: Piano migrazione dati e import validato (batch iniziale)"
+    },
+    {
+      "id": "US-022",
+      "title": "Admin - Basic Reportistica",
+      "description": "As an admin, I want to generate basic reports on platform usage.",
+      "acceptanceCriteria": [
+        "Report: Total registrations by month",
+        "Report: Events by category with participant counts",
+        "Report: Revenue by event/category",
+        "Report: User engagement (active users, bookings per user)",
+        "Export reports to Excel/CSV",
+        "Date range filters on reports",
+        "Typecheck passes",
+        "Manual browser verification documented in progress"
+      ],
+      "priority": 18,
+      "passes": false,
+      "notes": "Reportistica mentioned in backoffice requirements"
+    },
+    {
+      "id": "US-023",
+      "title": "Documentation - User and Admin Manuals",
+      "description": "As a project stakeholder, I need comprehensive documentation for end users and admins.",
+      "acceptanceCriteria": [
+        "User Manual PDF covering all user features",
+        "Admin Manual PDF covering backoffice operations",
+        "Quick Reference Guide (1-2 pages) for common tasks",
+        "Screenshots and step-by-step instructions",
+        "Troubleshooting section",
+        "Available in Italian",
+        "Hosted on platform or downloadable"
+      ],
+      "priority": 19,
+      "passes": false,
+      "notes": "Deliverable: User Manual e Admin Manual (commercial offer)"
+    },
+    {
+      "id": "US-024",
+      "title": "Training Materials and Key-User Program",
+      "description": "As Leonardo, I need training materials and a train-the-trainer program.",
+      "acceptanceCriteria": [
+        "Training slide deck for end users",
+        "Training slide deck for admins",
+        "Train-the-trainer materials and guide",
+        "Video tutorials for key features (optional)",
+        "Training exercises/scenarios",
+        "FAQ document",
+        "All materials in Italian"
+      ],
+      "priority": 20,
+      "passes": false,
+      "notes": "Deliverable: Training Key-User + train-the-trainer (commercial offer)"
+    },
+    {
+      "id": "US-025",
+      "title": "PWA Configuration and Installation",
       "description": "As a user, I want to install the app on my mobile device for app-like experience.",
       "acceptanceCriteria": [
         "Web app manifest configured with icons and metadata",
         "Service worker for offline support",
         "Install prompt appears on mobile devices",
         "App loads offline with cached data",
-        "Push notification infrastructure ready",
-        "Lighthouse PWA score > 90"
+        "App icon and splash screen",
+        "Lighthouse PWA score > 90",
+        "Works on iOS and Android"
       ],
-      "priority": 12,
+      "priority": 21,
       "passes": false,
-      "notes": ""
+      "notes": "PWA approach chosen in commercial offer to reduce time-to-market"
     }
   ]
 }

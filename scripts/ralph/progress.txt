@@ -7,7 +7,13 @@ Started: 2026-01-29
 - Authentication implemented with JWT tokens via Passport
 - API endpoints follow REST conventions under respective module controllers
 - Entity relationships: User -> Booking -> Event -> Category
+- New entities needed: EventUpdate, EventPhoto (for Sport Champions)
 - Stripe integration prepared but using placeholder logic for payments
+- Three user roles: 'user', 'sport_champion', 'admin'
+- Email system must support transactional emails + .ics calendar invites
+- PWA approach chosen for mobile experience (no native app stores)
+- Web Push notifications only work on installed PWAs
+- Automatic refunds required when bookings/events are cancelled
 
 ---
 
