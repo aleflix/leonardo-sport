@@ -23,7 +23,28 @@
 
 ## Description
 
-[Nest](https://github.com/nestjs/nest) framework TypeScript starter repository.
+Leonardo Sport Community Platform - Backend API built with NestJS, TypeORM, and PostgreSQL/SQLite.
+
+## Environment Variables
+
+Create a `.env` file in the backend directory with the following variables:
+
+```env
+# Database Configuration
+DATABASE_HOST=localhost
+DATABASE_PORT=5432
+DATABASE_USER=leonardo_user
+DATABASE_PASSWORD=leonardo_password
+DATABASE_NAME=leonardo_sport_community
+
+# JWT Configuration
+JWT_SECRET=your-secret-key-here
+
+# Stripe Configuration (for payment processing)
+STRIPE_SECRET_KEY=sk_test_... (your Stripe secret key)
+```
+
+Note: The application currently uses SQLite for development. For production, configure PostgreSQL using the environment variables above.
 
 ## Project setup
 
