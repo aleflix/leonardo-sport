@@ -108,6 +108,9 @@ cd frontend && npm run build
 - TailwindCSS utility classes
 - Responsive design with mobile-first approach
 - Lucide React for icons
+- **Brand Colors (Gradient)**: Navy Blue (#003366) → Teal (#00A3A3) → Lime Green (#7CB342)
+- **Logo**: SPORT NETWORK with gradient wordmark (see [DESIGN_SYSTEM.md](../DESIGN_SYSTEM.md))
+- Refer to [DESIGN_SYSTEM.md](../DESIGN_SYSTEM.md) for complete design specifications
 
 ## Gotchas
 
