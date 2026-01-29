@@ -6,13 +6,14 @@ interface Category {
   description?: string;
 }
 
-interface User {
+export interface User {
   id: string;
   email: string;
   firstName?: string;
   lastName?: string;
   role: string;
   sede?: string;
+  isActive?: boolean;
   preferredCategories?: Category[];
   createdAt?: string;
 }

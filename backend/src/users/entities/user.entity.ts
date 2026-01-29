@@ -25,6 +25,9 @@ export class User {
   @Column({ nullable: true })
   sede: string;
 
+  @Column({ default: true })
+  isActive: boolean;
+
   @ManyToMany(() => Category)
   @JoinTable({
     name: 'user_preferred_categories',

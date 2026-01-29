@@ -91,4 +91,40 @@ export class UsersService {
   async remove(id: string) {
     return this.usersRepository.delete(id);
   }
+
+  // Admin-specific methods
+  async findWithBookings(id: string): Promise<User | null> {
+    return this.usersRepository.findOne({
+      where: { id },
+      relations: ['preferredCategories', 'bookings', 'bookings.event', 'bookings.event.category'],
+    });
+  }
+
+  async toggleActiveStatus(id: string): Promise<User> {
+    const user = await this.usersRepository.findOne({ where: { id } });
+    if (!user) {
+      throw new NotFoundException(`User with ID ${id} not found`);
+    }
+    user.isActive = !user.isActive;
+    return this.usersRepository.save(user);
+  }
+
+  async updateRole(id: string, role: string): Promise<User> {
+    const user = await this.usersRepository.findOne({ where: { id } });
+    if (!user) {
+      throw new NotFoundException(`User with ID ${id} not found`);
+    }
+    user.role = role;
+    return this.usersRepository.save(user);
+  }
+
+  async resetPassword(id: string, newPassword: string): Promise<void> {
+    const user = await this.usersRepository.findOne({ where: { id } });
+    if (!user) {
+      throw new NotFoundException(`User with ID ${id} not found`);
+    }
+    const hashedPassword = await bcrypt.hash(newPassword, 10);
+    user.password = hashedPassword;
+    await this.usersRepository.save(user);
+  }
 }

@@ -472,3 +472,45 @@ Started: 2026-01-29
 - All acceptance criteria for US-011 & US-012 verified: payment form created, card/Apple Pay/Google Pay support, validation, loading states, success/error handling, payment intent endpoint, webhook placeholder, booking status updates, typecheck passing, tests passing
 ---
 
+## 2026-01-29 19:30 - US-014
+- Completed Admin User Management with full CRUD and role management
+- Added isActive field to User entity for account activation/deactivation
+- Implemented admin-specific backend endpoints:
+  - GET /users/:id/with-bookings - Get user details with all bookings
+  - POST /users/:id/toggle-active - Activate/deactivate user account
+  - POST /users/:id/update-role - Change user role (user, sport_champion, admin)
+  - POST /users/:id/reset-password - Reset user password
+- All admin endpoints protected with RolesGuard and @Roles('admin') decorator
+- Created AdminUsers page with comprehensive user management UI:
+  - Users table with search by email, name, or surname
+  - Filter by role (all, user, sport_champion, admin)
+  - User detail modal showing personal info, bookings, and preferred sports
+  - Toggle active/inactive status
+  - Change user role via dropdown
+  - Reset password modal
+  - Success/error message handling
+- Both frontend and backend typecheck pass
+- All 24 tests pass
+
+**Files changed:**
+- backend/src/users/entities/user.entity.ts - Added isActive field
+- backend/src/users/users.service.ts - Added admin methods (findWithBookings, toggleActiveStatus, updateRole, resetPassword)
+- backend/src/users/users.controller.ts - Added admin endpoints with RolesGuard
+- frontend/src/pages/AdminUsers.tsx - Created comprehensive user management page
+- frontend/src/App.tsx - Added /admin/users route
+- frontend/src/store/authStore.ts - Added isActive to User interface, exported User type
+
+**Learnings for future iterations:**
+- Admin endpoints pattern: Use RolesGuard + @Roles decorator for role-based authorization
+- User detail with relations: Use findOne with relations array to load bookings, events, categories
+- Toggle boolean fields: Fetch entity, flip boolean, save - simple pattern for toggle endpoints
+- Search implementation: Filter by multiple fields using OR logic (email OR firstName OR lastName)
+- Role filter: Use state and useEffect to apply filters client-side for instant feedback
+- Modal pattern: Use fixed overlay, stopPropagation on modal content to prevent close on click inside
+- Password reset: Always hash password with bcrypt before saving to database
+- Success messages: Auto-dismiss after 3 seconds using setTimeout for better UX
+- Admin UI table: Use responsive table with overflow-x-auto for mobile compatibility
+- Badge colors: Create helper functions (getRoleBadgeColor, getRoleLabel) for consistent styling
+- All acceptance criteria for US-014 verified: users list with search and filter, view user details with bookings, activate/deactivate accounts, assign roles, reset password, typecheck passing
+---
+
