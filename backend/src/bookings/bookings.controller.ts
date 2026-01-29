@@ -38,4 +38,14 @@ export class BookingsController {
   remove(@Param('id') id: string) {
     return this.bookingsService.remove(id);
   }
+
+  @Post(':id/cancel')
+  cancel(@Param('id') id: string, @Request() req: any) {
+    return this.bookingsService.cancel(id, req.user.userId);
+  }
+
+  @Post(':id/confirm-payment')
+  confirmPayment(@Param('id') id: string) {
+    return this.bookingsService.confirmPayment(id);
+  }
 }

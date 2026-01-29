@@ -1,4 +1,4 @@
-import { Entity, PrimaryGeneratedColumn, Column, CreateDateColumn, ManyToOne } from 'typeorm';
+import { Entity, PrimaryGeneratedColumn, Column, CreateDateColumn, UpdateDateColumn, ManyToOne } from 'typeorm';
 import { User } from '../../users/entities/user.entity';
 import { Event } from '../../events/entities/event.entity';
 
@@ -14,7 +14,10 @@ export class Booking {
   event: Event;
 
   @Column({ default: 'pending' })
-  paymentStatus: string;
+  status: string; // pending, confirmed, cancelled
+
+  @Column({ default: 'pending' })
+  paymentStatus: string; // pending, completed, refunded
 
   @Column('decimal', { precision: 10, scale: 2 })
   amount: number;
@@ -24,4 +27,7 @@ export class Booking {
 
   @CreateDateColumn()
   createdAt: Date;
+
+  @UpdateDateColumn()
+  updatedAt: Date;
 }

@@ -81,4 +81,43 @@ export class BookingsService {
     const booking = await this.findOne(id);
     await this.bookingsRepository.remove(booking);
   }
+
+  async cancel(id: string, userId: string): Promise<Booking> {
+    const booking = await this.bookingsRepository.findOne({
+      where: { id, user: { id: userId } },
+      relations: ['event', 'user'],
+    });
+
+    if (!booking) {
+      throw new NotFoundException(`Booking with ID ${id} not found or not owned by user`);
+    }
+
+    if (booking.status === 'cancelled') {
+      throw new BadRequestException('Booking is already cancelled');
+    }
+
+    // Placeholder payment refund logic
+    if (booking.paymentStatus === 'completed') {
+      // TODO: Integrate with Stripe for actual refund
+      booking.paymentStatus = 'refunded';
+    }
+
+    booking.status = 'cancelled';
+    return this.bookingsRepository.save(booking);
+  }
+
+  // Simulate payment confirmation (placeholder logic)
+  async confirmPayment(id: string): Promise<Booking> {
+    const booking = await this.findOne(id);
+
+    if (booking.status === 'cancelled') {
+      throw new BadRequestException('Cannot confirm payment for cancelled booking');
+    }
+
+    // Placeholder: simulate successful payment
+    booking.paymentStatus = 'completed';
+    booking.status = 'confirmed';
+
+    return this.bookingsRepository.save(booking);
+  }
 }
