@@ -25,6 +25,9 @@ export class User {
   @Column({ nullable: true })
   sede: string;
 
+  @Column({ default: 'dipendente' })
+  userType: string; // dipendente, somministrato, personale_esterno, tirocinante, consulente, accompagnatore
+
   @Column({ default: true })
   isActive: boolean;
 

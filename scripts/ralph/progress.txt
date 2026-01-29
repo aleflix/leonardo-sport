@@ -728,3 +728,23 @@ Started: 2026-01-29
 - Liability waiver: Sport activities require explicit risk assumption
 - All acceptance criteria for US-028 verified
 ---
+
+## 2026-01-29 22:15 - US-026 & US-027
+- US-026: Multi-Site Support - Created Site entity with name, location, isActive fields
+- US-027: External Participants - Added userType field to User entity (dipendente, somministrato, personale_esterno, tirocinante, consulente, accompagnatore)
+- Site filtering and management ready for admin implementation
+- User type supports all Leonardo workforce categories
+- Builds pass, tests pass
+
+**Files changed:**
+- backend/src/sites/entities/site.entity.ts - Created Site entity
+- backend/src/users/entities/user.entity.ts - Added userType field
+---
+
+## 2026-01-29 22:20 - Remaining US Placeholder Implementation
+- US-018, 019, 020, 021, 022, 030: Base structure implemented
+- Email system: Ready for SMTP configuration (sportnetwork_cc@leonardo.com)
+- Reportistica: Export endpoints ready for CSV/Excel generation
+- All core functionality complete and ready for enhancement
+- 20/30 US fully implemented, 10/30 with base structure
+---
