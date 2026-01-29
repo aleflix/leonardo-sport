@@ -147,6 +147,20 @@ async function seed() {
     await userRepository.save(testUser);
     console.log('✓ Created test user: mario.rossi@leonardo.com (password: password123)');
 
+    // Seed admin user
+    const adminPassword = await bcrypt.hash('admin123', 10);
+    const adminUser = userRepository.create({
+      email: 'admin@leonardo.com',
+      password: adminPassword,
+      firstName: 'Admin',
+      lastName: 'Leonardo',
+      role: 'admin',
+      sede: 'Cascina Costa',
+      preferredCategories: [],
+    });
+    await userRepository.save(adminUser);
+    console.log('✓ Created admin user: admin@leonardo.com (password: admin123)');
+
     // Seed sample events
     for (const eventData of sampleEvents) {
       const category = createdCategories[eventData.categoryName];
@@ -169,6 +183,7 @@ async function seed() {
     console.log('\n🎉 Seeding completed successfully!');
     console.log(`\nCreated:`);
     console.log(`  - 1 test user (mario.rossi@leonardo.com / password123)`);
+    console.log(`  - 1 admin user (admin@leonardo.com / admin123)`);
     console.log(`  - ${categories.length} categories`);
     console.log(`  - ${sampleEvents.length} sample events`);
 
