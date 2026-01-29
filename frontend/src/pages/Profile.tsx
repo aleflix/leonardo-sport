@@ -2,12 +2,21 @@ import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuthStore } from '../store/authStore';
 import axios from '../api/axios';
-import { MapPin, Calendar, Heart, User as UserIcon, Edit2, Save, X } from 'lucide-react';
+import { MapPin, Calendar, Heart, User as UserIcon, Edit2, Save, X, Award } from 'lucide-react';
 
 interface Category {
   id: number;
   name: string;
   description?: string;
+}
+
+interface Candidacy {
+  id: string;
+  motivation: string;
+  status: 'pending' | 'approved' | 'rejected';
+  adminNotes?: string | null;
+  createdAt: string;
+  reviewedAt?: string;
 }
 
 export const Profile = () => {
@@ -19,6 +28,10 @@ export const Profile = () => {
   const [saving, setSaving] = useState(false);
   const [successMessage, setSuccessMessage] = useState<string | null>(null);
   const [allCategories, setAllCategories] = useState<Category[]>([]);
+  const [candidacy, setCandidacy] = useState<Candidacy | null>(null);
+  const [showCandidacyForm, setShowCandidacyForm] = useState(false);
+  const [candidacyMotivation, setCandidacyMotivation] = useState('');
+  const [submittingCandidacy, setSubmittingCandidacy] = useState(false);
 
   // Form state
   const [formData, setFormData] = useState({
@@ -29,7 +42,7 @@ export const Profile = () => {
     preferredCategoryIds: [] as number[],
   });
 
-  // Fetch user profile and categories on component mount
+  // Fetch user profile, categories, and candidacy on component mount
   useEffect(() => {
     const fetchData = async () => {
       try {
@@ -50,6 +63,21 @@ export const Profile = () => {
           sede: user.sede || '',
           preferredCategoryIds: user.preferredCategories?.map((c: Category) => c.id) || [],
         });
+
+        // Fetch candidacy status if user is not already a sport champion
+        if (user.role !== 'sport_champion' && user.role !== 'admin') {
+          try {
+            const candidacyResponse = await axios.get('/users/candidacy/my');
+            if (candidacyResponse.data) {
+              setCandidacy(candidacyResponse.data);
+            }
+          } catch (err: any) {
+            // If 404, user has no candidacy yet
+            if (err.response?.status !== 404) {
+              console.error('Failed to fetch candidacy:', err);
+            }
+          }
+        }
 
         setError(null);
       } catch (err: any) {
@@ -141,6 +169,61 @@ export const Profile = () => {
       setError(err.response?.data?.message || 'Impossibile aggiornare il profilo');
     } finally {
       setSaving(false);
+    }
+  };
+
+  const handleSubmitCandidacy = async () => {
+    try {
+      setSubmittingCandidacy(true);
+      setError(null);
+      setSuccessMessage(null);
+
+      if (candidacyMotivation.trim().length < 20) {
+        setError('La motivazione deve essere di almeno 20 caratteri');
+        return;
+      }
+
+      const response = await axios.post('/users/candidacy/submit', {
+        motivation: candidacyMotivation,
+      });
+
+      setCandidacy(response.data);
+      setShowCandidacyForm(false);
+      setCandidacyMotivation('');
+      setSuccessMessage('Candidatura inviata con successo! Gli amministratori la valuteranno presto.');
+
+      setTimeout(() => setSuccessMessage(null), 5000);
+    } catch (err: any) {
+      console.error('Failed to submit candidacy:', err);
+      setError(err.response?.data?.message || 'Impossibile inviare la candidatura');
+    } finally {
+      setSubmittingCandidacy(false);
+    }
+  };
+
+  const getCandidacyStatusColor = (status: string) => {
+    switch (status) {
+      case 'pending':
+        return 'bg-yellow-100 text-yellow-800 border-yellow-300';
+      case 'approved':
+        return 'bg-green-100 text-green-800 border-green-300';
+      case 'rejected':
+        return 'bg-red-100 text-red-800 border-red-300';
+      default:
+        return 'bg-gray-100 text-gray-800 border-gray-300';
+    }
+  };
+
+  const getCandidacyStatusLabel = (status: string) => {
+    switch (status) {
+      case 'pending':
+        return 'In Attesa';
+      case 'approved':
+        return 'Approvata';
+      case 'rejected':
+        return 'Rifiutata';
+      default:
+        return status;
     }
   };
 
@@ -347,7 +430,7 @@ export const Profile = () => {
         </div>
 
         {/* Preferred Sports/Categories */}
-        <div className="bg-white rounded-xl shadow-md p-6 sm:p-8">
+        <div className="bg-white rounded-xl shadow-md p-6 sm:p-8 mb-6">
           <h3 className="text-lg sm:text-xl font-semibold text-sport-navy mb-6 flex items-center gap-2">
             <Heart className="w-5 h-5" />
             Sport Preferiti
@@ -393,6 +476,111 @@ export const Profile = () => {
             </p>
           )}
         </div>
+
+        {/* Sport Champion Candidacy Section */}
+        {storeUser?.role === 'user' && (
+          <div className="bg-white rounded-xl shadow-md p-6 sm:p-8">
+            <h3 className="text-lg sm:text-xl font-semibold text-sport-navy mb-6 flex items-center gap-2">
+              <Award className="w-5 h-5" />
+              Diventa Sport Champion
+            </h3>
+
+            {candidacy ? (
+              <div className="space-y-4">
+                <div className={`px-4 py-3 rounded-lg border ${getCandidacyStatusColor(candidacy.status)}`}>
+                  <p className="font-semibold">Stato: {getCandidacyStatusLabel(candidacy.status)}</p>
+                  <p className="text-sm mt-1">
+                    Inviata il {new Date(candidacy.createdAt).toLocaleDateString('it-IT')}
+                  </p>
+                </div>
+
+                <div className="bg-gray-50 p-4 rounded-lg">
+                  <p className="text-sm font-semibold text-gray-700 mb-2">La tua motivazione:</p>
+                  <p className="text-gray-600">{candidacy.motivation}</p>
+                </div>
+
+                {candidacy.status === 'rejected' && candidacy.adminNotes && (
+                  <div className="bg-red-50 p-4 rounded-lg border border-red-200">
+                    <p className="text-sm font-semibold text-red-700 mb-2">Note dell'amministratore:</p>
+                    <p className="text-red-600">{candidacy.adminNotes}</p>
+                  </div>
+                )}
+
+                {candidacy.status === 'pending' && (
+                  <p className="text-sm text-gray-600 italic">
+                    La tua candidatura è in attesa di revisione da parte degli amministratori.
+                  </p>
+                )}
+
+                {candidacy.status === 'approved' && (
+                  <p className="text-sm text-green-600 font-semibold">
+                    Congratulazioni! La tua candidatura è stata approvata. Ricarica la pagina per vedere il tuo nuovo ruolo.
+                  </p>
+                )}
+              </div>
+            ) : showCandidacyForm ? (
+              <div className="space-y-4">
+                <p className="text-gray-600 text-sm">
+                  Gli Sport Champions hanno la possibilità di gestire gallerie fotografiche degli eventi e creare aggiornamenti per i partecipanti.
+                  Se sei appassionato di sport e vuoi contribuire attivamente alla community, candidati ora!
+                </p>
+
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-2">
+                    Motivazione (minimo 20 caratteri) *
+                  </label>
+                  <textarea
+                    value={candidacyMotivation}
+                    onChange={(e) => setCandidacyMotivation(e.target.value)}
+                    placeholder="Spiega perché vuoi diventare Sport Champion e come pensi di contribuire alla community..."
+                    className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-sport-teal focus:border-transparent resize-none"
+                    rows={6}
+                  />
+                  <p className="text-xs text-gray-500 mt-1">{candidacyMotivation.length} caratteri</p>
+                </div>
+
+                <div className="flex gap-3">
+                  <button
+                    onClick={handleSubmitCandidacy}
+                    disabled={submittingCandidacy || candidacyMotivation.trim().length < 20}
+                    className="flex-1 bg-sport-gradient text-white py-3 rounded-lg font-semibold hover:opacity-90 transition-opacity disabled:opacity-50 flex items-center justify-center gap-2"
+                  >
+                    {submittingCandidacy ? (
+                      <>
+                        <div className="animate-spin rounded-full h-5 w-5 border-2 border-white border-t-transparent"></div>
+                        Invio...
+                      </>
+                    ) : (
+                      'Invia Candidatura'
+                    )}
+                  </button>
+                  <button
+                    onClick={() => {
+                      setShowCandidacyForm(false);
+                      setCandidacyMotivation('');
+                    }}
+                    className="px-6 py-3 bg-gray-200 text-gray-700 rounded-lg font-semibold hover:bg-gray-300 transition-colors"
+                  >
+                    Annulla
+                  </button>
+                </div>
+              </div>
+            ) : (
+              <div className="space-y-4">
+                <p className="text-gray-600">
+                  Gli Sport Champions hanno la possibilità di gestire gallerie fotografiche degli eventi e creare aggiornamenti per i partecipanti.
+                </p>
+                <button
+                  onClick={() => setShowCandidacyForm(true)}
+                  className="bg-sport-gradient text-white px-6 py-3 rounded-lg font-semibold hover:opacity-90 transition-opacity flex items-center gap-2"
+                >
+                  <Award className="w-5 h-5" />
+                  Candidati Ora
+                </button>
+              </div>
+            )}
+          </div>
+        )}
       </main>
     </div>
   );

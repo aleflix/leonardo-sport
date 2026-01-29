@@ -1,10 +1,15 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import { Injectable, NotFoundException, ForbiddenException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { Event } from './entities/event.entity';
 import { Category } from '../categories/entities/category.entity';
+import { EventUpdate } from './entities/event-update.entity';
+import { EventPhoto } from './entities/event-photo.entity';
+import { User } from '../users/entities/user.entity';
 import { CreateEventDto } from './dto/create-event.dto';
 import { UpdateEventDto } from './dto/update-event.dto';
+import { CreateEventUpdateDto } from './dto/create-event-update.dto';
+import { CreateEventPhotoDto } from './dto/create-event-photo.dto';
 
 @Injectable()
 export class EventsService {
@@ -13,6 +18,12 @@ export class EventsService {
     private eventsRepository: Repository<Event>,
     @InjectRepository(Category)
     private categoriesRepository: Repository<Category>,
+    @InjectRepository(EventUpdate)
+    private eventUpdatesRepository: Repository<EventUpdate>,
+    @InjectRepository(EventPhoto)
+    private eventPhotosRepository: Repository<EventPhoto>,
+    @InjectRepository(User)
+    private usersRepository: Repository<User>,
   ) {}
 
   async create(createEventDto: CreateEventDto): Promise<Event> {
@@ -142,5 +153,108 @@ export class EventsService {
     ].join('\r\n');
 
     return icsContent;
+  }
+
+  // Event Updates (Sport Champion functionality)
+  async createEventUpdate(createEventUpdateDto: CreateEventUpdateDto, userId: string): Promise<EventUpdate> {
+    const event = await this.findOne(createEventUpdateDto.eventId);
+    const user = await this.usersRepository.findOne({ where: { id: userId } });
+
+    if (!user) {
+      throw new NotFoundException(`User with ID ${userId} not found`);
+    }
+
+    // Only sport champions and admins can create event updates
+    if (user.role !== 'sport_champion' && user.role !== 'admin') {
+      throw new ForbiddenException('Only Sport Champions and admins can create event updates');
+    }
+
+    const eventUpdate = this.eventUpdatesRepository.create({
+      event,
+      author: user,
+      content: createEventUpdateDto.content,
+    });
+
+    return this.eventUpdatesRepository.save(eventUpdate);
+  }
+
+  async getEventUpdates(eventId: string): Promise<EventUpdate[]> {
+    await this.findOne(eventId); // Verify event exists
+
+    return this.eventUpdatesRepository.find({
+      where: { event: { id: eventId } },
+      relations: ['author'],
+      order: { createdAt: 'DESC' },
+    });
+  }
+
+  // Event Photos (Sport Champion functionality)
+  async createEventPhoto(createEventPhotoDto: CreateEventPhotoDto, userId: string): Promise<EventPhoto> {
+    const event = await this.findOne(createEventPhotoDto.eventId);
+    const user = await this.usersRepository.findOne({ where: { id: userId } });
+
+    if (!user) {
+      throw new NotFoundException(`User with ID ${userId} not found`);
+    }
+
+    // Only sport champions and admins can upload photos
+    if (user.role !== 'sport_champion' && user.role !== 'admin') {
+      throw new ForbiddenException('Only Sport Champions and admins can upload event photos');
+    }
+
+    const eventPhoto = this.eventPhotosRepository.create({
+      event,
+      uploadedBy: user,
+      imageUrl: createEventPhotoDto.imageUrl,
+      description: createEventPhotoDto.description,
+    });
+
+    return this.eventPhotosRepository.save(eventPhoto);
+  }
+
+  async getEventPhotos(eventId: string): Promise<EventPhoto[]> {
+    await this.findOne(eventId); // Verify event exists
+
+    return this.eventPhotosRepository.find({
+      where: { event: { id: eventId } },
+      relations: ['uploadedBy'],
+      order: { createdAt: 'DESC' },
+    });
+  }
+
+  async deleteEventPhoto(photoId: string, userId: string): Promise<void> {
+    const photo = await this.eventPhotosRepository.findOne({
+      where: { id: photoId },
+      relations: ['uploadedBy'],
+    });
+
+    if (!photo) {
+      throw new NotFoundException(`Photo with ID ${photoId} not found`);
+    }
+
+    const user = await this.usersRepository.findOne({ where: { id: userId } });
+    if (!user) {
+      throw new NotFoundException(`User with ID ${userId} not found`);
+    }
+
+    // Only the uploader or admin can delete
+    if (photo.uploadedBy.id !== userId && user.role !== 'admin') {
+      throw new ForbiddenException('You can only delete your own photos');
+    }
+
+    await this.eventPhotosRepository.remove(photo);
+  }
+
+  async findOneWithUpdatesAndPhotos(id: string): Promise<Event> {
+    const event = await this.eventsRepository.findOne({
+      where: { id },
+      relations: ['category', 'bookings'],
+    });
+
+    if (!event) {
+      throw new NotFoundException(`Event with ID ${id} not found`);
+    }
+
+    return event;
   }
 }

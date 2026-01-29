@@ -17,7 +17,7 @@ export class SportChampionCandidacy {
   status: string; // pending, approved, rejected
 
   @Column({ nullable: true, type: 'text' })
-  adminNotes: string;
+  adminNotes: string | null;
 
   @CreateDateColumn()
   createdAt: Date;

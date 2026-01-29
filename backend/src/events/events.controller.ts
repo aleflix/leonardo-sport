@@ -1,7 +1,9 @@
-import { Controller, Get, Post, Body, Patch, Param, Delete, UseGuards, Res } from '@nestjs/common';
+import { Controller, Get, Post, Body, Patch, Param, Delete, UseGuards, Res, Request } from '@nestjs/common';
 import { EventsService } from './events.service';
 import { CreateEventDto } from './dto/create-event.dto';
 import { UpdateEventDto } from './dto/update-event.dto';
+import { CreateEventUpdateDto } from './dto/create-event-update.dto';
+import { CreateEventPhotoDto } from './dto/create-event-photo.dto';
 import { JwtAuthGuard } from '../auth/jwt-auth.guard';
 import { RolesGuard } from '../auth/roles.guard';
 import { Roles } from '../auth/roles.decorator';
@@ -62,5 +64,38 @@ export class EventsController {
   @Delete(':id')
   remove(@Param('id') id: string) {
     return this.eventsService.remove(id);
+  }
+
+  // Event Updates (Sport Champion functionality)
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles('sport_champion', 'admin')
+  @Post('updates')
+  createEventUpdate(@Body() createEventUpdateDto: CreateEventUpdateDto, @Request() req: any) {
+    return this.eventsService.createEventUpdate(createEventUpdateDto, req.user.userId);
+  }
+
+  @Get(':id/updates')
+  getEventUpdates(@Param('id') eventId: string) {
+    return this.eventsService.getEventUpdates(eventId);
+  }
+
+  // Event Photos (Sport Champion functionality)
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles('sport_champion', 'admin')
+  @Post('photos')
+  createEventPhoto(@Body() createEventPhotoDto: CreateEventPhotoDto, @Request() req: any) {
+    return this.eventsService.createEventPhoto(createEventPhotoDto, req.user.userId);
+  }
+
+  @Get(':id/photos')
+  getEventPhotos(@Param('id') eventId: string) {
+    return this.eventsService.getEventPhotos(eventId);
+  }
+
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles('sport_champion', 'admin')
+  @Delete('photos/:photoId')
+  deleteEventPhoto(@Param('photoId') photoId: string, @Request() req: any) {
+    return this.eventsService.deleteEventPhoto(photoId, req.user.userId);
   }
 }

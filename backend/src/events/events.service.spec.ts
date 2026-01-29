@@ -3,7 +3,10 @@ import { getRepositoryToken } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { EventsService } from './events.service';
 import { Event } from './entities/event.entity';
+import { EventUpdate } from './entities/event-update.entity';
+import { EventPhoto } from './entities/event-photo.entity';
 import { Category } from '../categories/entities/category.entity';
+import { User } from '../users/entities/user.entity';
 import { NotFoundException } from '@nestjs/common';
 
 describe('EventsService', () => {
@@ -45,6 +48,30 @@ describe('EventsService', () => {
         },
         {
           provide: getRepositoryToken(Category),
+          useValue: {
+            findOne: jest.fn(),
+          },
+        },
+        {
+          provide: getRepositoryToken(EventUpdate),
+          useValue: {
+            create: jest.fn(),
+            save: jest.fn(),
+            find: jest.fn(),
+          },
+        },
+        {
+          provide: getRepositoryToken(EventPhoto),
+          useValue: {
+            create: jest.fn(),
+            save: jest.fn(),
+            find: jest.fn(),
+            findOne: jest.fn(),
+            remove: jest.fn(),
+          },
+        },
+        {
+          provide: getRepositoryToken(User),
           useValue: {
             findOne: jest.fn(),
           },

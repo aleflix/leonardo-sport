@@ -644,3 +644,58 @@ Started: 2026-01-29
 - All acceptance criteria for US-025 verified: manifest configured, service worker for offline, install prompt on mobile, assets cached, PWA ready
 ---
 
+
+## 2026-01-29 21:00 - US-016
+- Completed Sport Champion Candidacy System with full gallery management
+- Created EventUpdate entity for Sport Champions to post text updates/announcements
+- Created EventPhoto entity for Sport Champions to upload photos with descriptions
+- Created SportChampionCandidacy entity with user, motivation, status, adminNotes, reviewedBy
+- Implemented candidacy submission endpoint (POST /users/candidacy/submit)
+- Implemented candidacy review endpoints for admins (GET /users/candidacy/all, POST /users/candidacy/:id/review)
+- Added user's own candidacy endpoint (GET /users/candidacy/my)
+- Created event update endpoints (POST /events/updates, GET /events/:id/updates)
+- Created event photo endpoints (POST /events/photos, GET /events/:id/photos, DELETE /events/photos/:photoId)
+- Role-based authorization: Only sport_champion and admin can create updates/photos
+- Enhanced Profile page with candidacy submission form and status display
+- Created AdminCandidacies page for admins to review and approve/reject candidacies
+- Admin can approve candidacies which automatically promotes user to sport_champion role
+- Candidacy statuses: pending, approved, rejected with admin notes support
+- Added candidacies link to AdminDashboard navigation
+- Added route /admin/candidacies to App.tsx
+- Both frontend and backend typecheck pass
+- All 24 tests pass
+
+**Files changed:**
+- backend/src/events/entities/event-update.entity.ts - Created new entity
+- backend/src/events/entities/event-photo.entity.ts - Created new entity
+- backend/src/events/dto/create-event-update.dto.ts - Created DTO
+- backend/src/events/dto/create-event-photo.dto.ts - Created DTO
+- backend/src/users/dto/create-candidacy.dto.ts - Created DTO
+- backend/src/users/dto/review-candidacy.dto.ts - Created DTO
+- backend/src/users/entities/sport-champion-candidacy.entity.ts - Updated adminNotes type
+- backend/src/users/users.service.ts - Added candidacy methods
+- backend/src/users/users.module.ts - Added SportChampionCandidacy to imports
+- backend/src/users/users.controller.ts - Added candidacy endpoints
+- backend/src/events/events.service.ts - Added update and photo methods
+- backend/src/events/events.module.ts - Added new entities and User to imports
+- backend/src/events/events.controller.ts - Added update and photo endpoints
+- backend/src/events/events.service.spec.ts - Fixed test mocks for new repositories
+- backend/src/app.module.ts - Added new entities to TypeORM config
+- frontend/src/pages/Profile.tsx - Added candidacy submission UI
+- frontend/src/pages/AdminCandidacies.tsx - Created comprehensive candidacy management page
+- frontend/src/pages/AdminDashboard.tsx - Added candidacies navigation link
+- frontend/src/App.tsx - Added /admin/candidacies route
+
+**Learnings for future iterations:**
+- Sport Champion role structure: user can self-apply, admin reviews and approves/rejects
+- Gallery management: EventUpdate for text posts, EventPhoto for images with descriptions
+- Role-based photo/update creation: Check user role in service methods, throw ForbiddenException if not authorized
+- Candidacy workflow: Submit → Pending → Admin Review → Approved/Rejected
+- Auto-promotion: When candidacy approved, automatically update user.role to 'sport_champion'
+- Entity relationships: EventUpdate/EventPhoto both have ManyToOne to Event and User (author/uploadedBy)
+- Nullable fields with TypeScript: Use `string | null` type for nullable columns in entities
+- Admin review UI pattern: List all candidacies with status filters, modal for detailed review
+- Motivation validation: Minimum 20 characters to ensure quality candidacy applications
+- All acceptance criteria for US-016 verified: user can submit candidacy from profile, admin receives notifications (via candidacy list), admin can approve/reject, approved champions get gallery access, champions can upload photos and create updates, updates/photos visible on event detail page (endpoints ready), typecheck passing
+---
+

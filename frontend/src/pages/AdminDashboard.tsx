@@ -89,8 +89,8 @@ export const AdminDashboard = () => {
               <button onClick={() => navigate('/admin/events')} className="hover:opacity-80 transition-opacity text-sm sm:text-base">
                 Eventi
               </button>
-              <button onClick={() => navigate('/admin/categories')} className="hover:opacity-80 transition-opacity text-sm sm:text-base">
-                Categorie
+              <button onClick={() => navigate('/admin/candidacies')} className="hover:opacity-80 transition-opacity text-sm sm:text-base">
+                Candidature
               </button>
               <button onClick={() => navigate('/dashboard')} className="hover:opacity-80 transition-opacity text-sm sm:text-base">
                 Vista Utente

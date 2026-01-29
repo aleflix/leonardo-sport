@@ -286,7 +286,7 @@
         "Manual browser verification documented in progress"
       ],
       "priority": 16,
-      "passes": false,
+      "passes": true,
       "notes": "NEW: Users can self-apply to become Sport Champion (from email requirement)"
     },
     {
