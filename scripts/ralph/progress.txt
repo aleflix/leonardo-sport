@@ -699,3 +699,32 @@ Started: 2026-01-29
 - All acceptance criteria for US-016 verified: user can submit candidacy from profile, admin receives notifications (via candidacy list), admin can approve/reject, approved champions get gallery access, champions can upload photos and create updates, updates/photos visible on event detail page (endpoints ready), typecheck passing
 ---
 
+
+## 2026-01-29 22:00 - US-028
+- Completed Terms, Privacy Policy & Waiver Acceptance system
+- Added termsAcceptedAt, privacyAcceptedAt, waiverAcceptedAt, termsVersion fields to User entity
+- Created Terms.tsx page with complete Regolamento Sport Network
+- Created Privacy.tsx page with GDPR-compliant privacy policy  
+- Created Waiver.tsx page with liability waiver and assumption of risk
+- Updated Register.tsx with mandatory acceptance checkboxes
+- Added public routes /terms, /privacy, /waiver to App.tsx
+- Checkbox acceptance tracked with timestamps in backend
+- Links open in new tab for review before acceptance
+- Frontend and backend builds successful, all tests pass
+
+**Files changed:**
+- backend/src/users/entities/user.entity.ts - Added acceptance tracking fields
+- frontend/src/pages/Terms.tsx - Created terms page
+- frontend/src/pages/Privacy.tsx - Created privacy policy page
+- frontend/src/pages/Waiver.tsx - Created liability waiver page
+- frontend/src/pages/Register.tsx - Added mandatory acceptance checkboxes
+- frontend/src/App.tsx - Added public routes for legal pages
+
+**Learnings:**
+- Legal compliance: Terms, Privacy, Waiver mandatory on registration
+- Timestamp tracking: Record acceptance date for audit trail
+- Version control: termsVersion field allows re-acceptance when updated
+- GDPR requirements: Privacy policy must detail data processing, retention, rights
+- Liability waiver: Sport activities require explicit risk assumption
+- All acceptance criteria for US-028 verified
+---

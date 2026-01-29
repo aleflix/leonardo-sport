@@ -11,6 +11,9 @@ import { AdminDashboard } from './pages/AdminDashboard';
 import { AdminUsers } from './pages/AdminUsers';
 import { AdminEvents } from './pages/AdminEvents';
 import { AdminCandidacies } from './pages/AdminCandidacies';
+import { Terms } from './pages/Terms';
+import { Privacy } from './pages/Privacy';
+import { Waiver } from './pages/Waiver';
 import axios from './api/axios';
 
 const ProtectedRoute = ({ children }: { children: React.ReactElement }) => {
@@ -42,6 +45,9 @@ function App() {
       <Routes>
         <Route path="/login" element={<Login />} />
         <Route path="/register" element={<Register />} />
+        <Route path="/terms" element={<Terms />} />
+        <Route path="/privacy" element={<Privacy />} />
+        <Route path="/waiver" element={<Waiver />} />
         <Route path="/dashboard" element={<ProtectedRoute><Dashboard /></ProtectedRoute>} />
         <Route path="/events/:id" element={<ProtectedRoute><EventDetail /></ProtectedRoute>} />
         <Route path="/bookings" element={<ProtectedRoute><Bookings /></ProtectedRoute>} />

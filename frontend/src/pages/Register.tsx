@@ -115,6 +115,27 @@ export const Register = () => {
             />
           </div>
 
+          <div className="space-y-3 text-sm">
+            <label className="flex items-start gap-2">
+              <input type="checkbox" required className="mt-1" />
+              <span>
+                Accetto i <a href="/terms" target="_blank" className="text-sport-teal hover:underline">Termini e Condizioni</a>
+              </span>
+            </label>
+            <label className="flex items-start gap-2">
+              <input type="checkbox" required className="mt-1" />
+              <span>
+                Accetto l'<a href="/privacy" target="_blank" className="text-sport-teal hover:underline">Informativa Privacy</a>
+              </span>
+            </label>
+            <label className="flex items-start gap-2">
+              <input type="checkbox" required className="mt-1" />
+              <span>
+                Accetto la <a href="/waiver" target="_blank" className="text-sport-teal hover:underline">Liberatoria di Responsabilità</a>
+              </span>
+            </label>
+          </div>
+
           <button
             type="submit"
             disabled={loading}

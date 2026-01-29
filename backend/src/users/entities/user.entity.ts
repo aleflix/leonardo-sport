@@ -28,6 +28,18 @@ export class User {
   @Column({ default: true })
   isActive: boolean;
 
+  @Column({ nullable: true })
+  termsAcceptedAt: Date;
+
+  @Column({ nullable: true })
+  privacyAcceptedAt: Date;
+
+  @Column({ nullable: true })
+  waiverAcceptedAt: Date;
+
+  @Column({ default: '1.0' })
+  termsVersion: string;
+
   @ManyToMany(() => Category)
   @JoinTable({
     name: 'user_preferred_categories',
