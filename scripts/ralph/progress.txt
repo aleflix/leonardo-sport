@@ -70,3 +70,54 @@ Started: 2026-01-29
 - All acceptance criteria for US-001 verified: email validation, JWT, bcrypt, protected routes, CORS, tests passing
 
 ---
+## 2026-01-29 17:15 - US-002
+- Completed full CRUD operations for Users, Events, Categories, and Bookings modules
+- Added User->Booking OneToMany relationship to User entity
+- Implemented comprehensive DTOs with validation:
+  - Events: title, description, dateTime, location, price, maxParticipants, status, imageUrl, categoryId
+  - Categories: name, description
+  - Bookings: eventId, paymentStatus, amount, stripePaymentIntentId
+- Implemented EventsService with TypeORM: create/read/update/delete operations
+- Implemented CategoriesService with TypeORM: create/read/update/delete operations
+- Implemented BookingsService with TypeORM: create/read/update/delete operations with capacity validation
+- Added error handling with NotFoundException and BadRequestException
+- Added role-based authorization with JwtAuthGuard on create/update/delete endpoints
+- Public read access for events and categories (no auth required for GET)
+- All bookings endpoints protected, added /my-bookings endpoint for user's bookings
+- Fixed UUID handling in controllers (removed +id conversions for string UUIDs)
+- Created comprehensive unit tests for all three services (15 new tests)
+- All 24 tests pass (100% pass rate)
+- Typecheck passes
+
+**Files changed:**
+- backend/src/users/entities/user.entity.ts - Added OneToMany bookings relationship
+- backend/src/events/dto/create-event.dto.ts - Added validation decorators
+- backend/src/events/events.service.ts - Full TypeORM implementation
+- backend/src/events/events.module.ts - Added TypeORM imports
+- backend/src/events/events.controller.ts - Added JwtAuthGuard, fixed UUID handling
+- backend/src/events/events.service.spec.ts - Created comprehensive tests
+- backend/src/categories/dto/create-category.dto.ts - Added validation decorators
+- backend/src/categories/categories.service.ts - Full TypeORM implementation
+- backend/src/categories/categories.module.ts - Added TypeORM imports
+- backend/src/categories/categories.controller.ts - Added JwtAuthGuard
+- backend/src/categories/categories.service.spec.ts - Created comprehensive tests
+- backend/src/bookings/dto/create-booking.dto.ts - Added validation decorators
+- backend/src/bookings/bookings.service.ts - Full TypeORM implementation with capacity validation
+- backend/src/bookings/bookings.module.ts - Added User repository
+- backend/src/bookings/bookings.controller.ts - Added JwtAuthGuard, user context, /my-bookings endpoint
+- backend/src/bookings/bookings.service.spec.ts - Created comprehensive tests
+
+**Learnings for future iterations:**
+- Entity relationships must be bidirectional: User->Booking and Booking->User
+- TypeORM modules need forFeature imports with all related entities (e.g., Events module needs Category entity)
+- Validation DTOs prevent invalid data at API boundary - always add IsString, IsNumber, IsUUID decorators
+- Event capacity validation: check bookings.length >= maxParticipants before creating new booking
+- Service methods should use async/await and return Promise<Type> for consistency
+- Controllers with UUID params: use string type, don't convert with +id
+- Test mocking pattern: use getRepositoryToken(Entity) for repository mocks in TestingModule
+- JwtAuthGuard can be applied at controller level (@Controller + @UseGuards) or method level
+- Read operations (GET) can be public for better UX, write operations (POST/PATCH/DELETE) should be protected
+- Repository.find() with relations: { relations: ['category', 'bookings'] } loads related entities
+- Error handling: throw NotFoundException for missing entities, BadRequestException for business logic errors
+---
+
