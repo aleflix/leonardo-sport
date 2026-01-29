@@ -53,7 +53,7 @@ export const Dashboard = () => {
             <img
               src="/logo.png"
               alt="Sport Network"
-              className="h-14 cursor-pointer"
+              className="h-14 w-auto cursor-pointer object-contain"
               onClick={() => navigate('/dashboard')}
             />
             <div className="flex items-center gap-6">
