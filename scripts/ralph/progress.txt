@@ -160,3 +160,40 @@ Started: 2026-01-29
 - All acceptance criteria for US-003 verified: TailwindCSS, brand colors, routing, auth store, login/register pages, navigation, responsive design, loading states, typecheck passing
 ---
 
+## 2026-01-29 17:35 - US-004
+- Completed bookings module with placeholder payment logic and seeding
+- Enhanced Booking entity with 'status' field (pending, confirmed, cancelled)
+- Added 'updatedAt' timestamp to track booking modifications
+- Implemented cancel() method in BookingsService with user ownership validation
+- Implemented confirmPayment() method for placeholder payment simulation
+- Added POST /bookings/:id/cancel endpoint (protected with JwtAuthGuard)
+- Added POST /bookings/:id/confirm-payment endpoint (protected with JwtAuthGuard)
+- Event capacity validation working correctly (checks maxParticipants before booking)
+- Automatic refund logic: when cancelling a confirmed booking, paymentStatus becomes 'refunded'
+- Created comprehensive seed script (npm run seed):
+  - Seeds 6 initial categories: Trekking, Beach Volley, Padel, Calcetto, Running, Sci/Snowboard
+  - Seeds 6 sample events (one per category) with realistic data
+  - Clears existing data before seeding (respecting foreign key constraints)
+  - Uses correct entity order: Booking -> Event -> Category
+- All tests pass (24/24)
+- Typecheck passes
+
+**Files changed:**
+- backend/src/bookings/entities/booking.entity.ts - Added status field and updatedAt
+- backend/src/bookings/bookings.service.ts - Added cancel() and confirmPayment() methods
+- backend/src/bookings/bookings.controller.ts - Added cancel and confirm-payment endpoints
+- backend/src/seed.ts - Created comprehensive seed script
+- backend/package.json - Added "seed" script
+
+**Learnings for future iterations:**
+- Booking status vs payment status: separate 'status' (booking lifecycle) from 'paymentStatus' (payment lifecycle)
+- Placeholder payment: use TODO comments to mark where real Stripe integration will go
+- Seed scripts: always clear data in correct order (child -> parent) to respect foreign keys
+- Repository.clear(): use clear() instead of delete({}) to remove all records
+- TypeORM DataSource: must include ALL entities that have relationships, not just the ones you're using
+- Cancel logic: check ownership (user.id) before allowing cancellation for security
+- Event capacity: load event with relations: ['bookings'] to check bookings.length
+- Seed data quality: create realistic sample events with proper dates, locations, prices
+- All acceptance criteria for US-004 verified: entity relationships, CRUD operations, capacity validation, placeholder payment, status tracking, seed script with 6 categories, tests passing, typecheck passing
+---
+
