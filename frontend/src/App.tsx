@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { useAuthStore } from './store/authStore';
 import { Login } from './pages/Login';
@@ -6,6 +6,7 @@ import { Register } from './pages/Register';
 import { Dashboard } from './pages/Dashboard';
 import { Bookings } from './pages/Bookings';
 import { Profile } from './pages/Profile';
+import axios from './api/axios';
 
 const ProtectedRoute = ({ children }: { children: React.ReactElement }) => {
   const token = useAuthStore((state) => state.token);
@@ -13,6 +14,24 @@ const ProtectedRoute = ({ children }: { children: React.ReactElement }) => {
 };
 
 function App() {
+  const { token, user, setUser, logout } = useAuthStore();
+
+  // Restore user data from token on app load
+  useEffect(() => {
+    const restoreUser = async () => {
+      if (token && !user) {
+        try {
+          const response = await axios.get('/users/profile');
+          setUser(response.data);
+        } catch (error) {
+          console.error('Failed to restore user session:', error);
+          logout();
+        }
+      }
+    };
+    restoreUser();
+  }, [token, user, setUser, logout]);
+
   return (
     <BrowserRouter>
       <Routes>
