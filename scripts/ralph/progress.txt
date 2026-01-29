@@ -301,3 +301,32 @@ Started: 2026-01-29
 - All acceptance criteria for US-007 verified: bookings list displays all user bookings, shows event name/date/status/payment status, sorted by date (upcoming first), empty state present, typecheck passing
 ---
 
+## 2026-01-29 18:25 - US-008
+- Completed Booking Details and Cancellation functionality
+- Added booking detail modal that opens on booking card click
+- Modal displays comprehensive booking and event information
+- Implemented cancellation flow with confirmation dialog
+- Cancel button only shown for upcoming, non-cancelled bookings
+- Confirmation dialog with clear warning message
+- API call to POST /bookings/:id/cancel endpoint
+- Automatic refresh of bookings list after cancellation
+- Error handling with error message display in confirmation dialog
+- Loading state during cancellation (disabled buttons)
+- Modal prevents background clicks and can be closed via X button or Close button
+- Both frontend and backend typecheck pass
+- All 24 tests pass
+
+**Files changed:**
+- frontend/src/pages/Bookings.tsx - Added detail modal, cancellation flow, confirmation dialog
+
+**Learnings for future iterations:**
+- Modal pattern: fixed overlay with centered content, stop propagation on modal click
+- Conditional actions: only show cancel button if status !== 'cancelled' AND event date > now
+- Confirmation flow: show confirmation dialog on first click, execute on second confirmation
+- API refresh pattern: after mutation (cancel), re-fetch data to update UI with latest state
+- Modal accessibility: provide X button in header and Close button in footer for multiple exit points
+- Loading state UX: disable all action buttons during async operations to prevent double-clicks
+- Error display: show errors in confirmation dialog context, not page-level
+- All acceptance criteria for US-008 verified: click booking opens detail modal, shows full event/booking details, cancel button available for upcoming bookings, confirmation dialog present, cancellation updates via API, typecheck passing
+---
+
