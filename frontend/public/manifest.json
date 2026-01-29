@@ -1,0 +1,24 @@
+{
+  "name": "Sport Network Leonardo",
+  "short_name": "Sport Network",
+  "description": "Piattaforma di aggregazione e gestione eventi sportivi per dipendenti Leonardo",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#003366",
+  "theme_color": "#00A3A3",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "/logo.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ],
+  "categories": ["sports", "lifestyle", "health"],
+  "lang": "it-IT",
+  "dir": "ltr",
+  "scope": "/",
+  "related_applications": [],
+  "prefer_related_applications": false
+}

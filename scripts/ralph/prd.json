@@ -441,8 +441,8 @@
         "Works on iOS and Android"
       ],
       "priority": 25,
-      "passes": false,
-      "notes": "PWA approach chosen in commercial offer to reduce time-to-market"
+      "passes": true,
+      "notes": "PWA approach chosen in commercial offer - Implemented with manifest.json and service worker"
     },
     {
       "id": "US-026",
