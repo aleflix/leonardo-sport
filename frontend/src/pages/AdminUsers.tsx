@@ -67,12 +67,15 @@ export const AdminUsers = () => {
 
   const handleViewDetails = async (userId: string) => {
     setActionLoading(true);
+    setError('');
     try {
       const { data } = await api.get(`/users/${userId}/with-bookings`);
       setSelectedUser(data);
       setShowDetailModal(true);
     } catch (err: any) {
-      setError('Errore nel caricamento dei dettagli utente');
+      console.error('Error loading user details:', err);
+      const errorMessage = err.response?.data?.message || err.message || 'Errore nel caricamento dei dettagli utente';
+      setError(`Errore nel caricamento dei dettagli utente: ${errorMessage}`);
     } finally {
       setActionLoading(false);
     }
