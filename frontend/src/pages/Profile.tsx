@@ -1,40 +1,66 @@
-import React from 'react';
-import { useAuthStore } from '../../store/authStore';
+import { useNavigate } from 'react-router-dom';
+import { useAuthStore } from '../store/authStore';
 
 export const Profile = () => {
-  const user = useAuthStore((state) => state.user);
-  const logout = useAuthStore((state) => state.logout);
+  const { user, logout } = useAuthStore();
+  const navigate = useNavigate();
+
+  const handleLogout = () => {
+    logout();
+    navigate('/login');
+  };
 
   return (
     <div className="min-h-screen bg-gray-50">
-      <nav className="bg-blue-600 text-white p-4 flex justify-between items-center shadow-lg">
-        <h1 className="text-xl font-bold cursor-pointer" onClick={() => window.location.href='/dashboard'}>Leonardo Sport</h1>
-        <div className="flex items-center gap-4">
-          <a href="/dashboard" className="hover:underline">Eventi</a>
-          <a href="/bookings" className="hover:underline">Le mie iscrizioni</a>
-          <button onClick={logout} className="bg-blue-800 px-3 py-1 rounded hover:bg-blue-900">Logout</button>
+      {/* Navigation */}
+      <nav className="bg-sport-gradient text-white shadow-lg">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="flex justify-between items-center h-16">
+            <h1 className="text-2xl font-bold cursor-pointer" onClick={() => navigate('/dashboard')}>
+              SPORT NETWORK
+            </h1>
+            <div className="flex items-center gap-6">
+              <button onClick={() => navigate('/dashboard')} className="hover:opacity-80 transition-opacity">
+                Eventi
+              </button>
+              <button onClick={() => navigate('/bookings')} className="hover:opacity-80 transition-opacity">
+                Le mie iscrizioni
+              </button>
+              <button onClick={() => navigate('/profile')} className="hover:opacity-80 transition-opacity font-semibold">
+                Profilo
+              </button>
+              <button
+                onClick={handleLogout}
+                className="bg-white/20 backdrop-blur px-4 py-2 rounded-lg hover:bg-white/30 transition-colors"
+              >
+                Logout
+              </button>
+            </div>
+          </div>
         </div>
       </nav>
 
-      <main className="p-8 max-w-2xl mx-auto">
-        <div className="bg-white rounded-lg shadow-md p-8">
+      {/* Main Content */}
+      <main className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <div className="bg-white rounded-xl shadow-md p-8">
           <div className="flex flex-col items-center">
-            <div className="w-24 h-24 bg-blue-100 text-blue-600 rounded-full flex items-center justify-center text-3xl font-bold mb-4">
+            <div className="w-24 h-24 bg-sport-gradient rounded-full flex items-center justify-center text-3xl font-bold mb-4 text-white">
               {user?.firstName?.[0]}{user?.lastName?.[0]}
             </div>
-            <h2 className="text-2xl font-bold">{user?.firstName} {user?.lastName}</h2>
-            <p className="text-gray-500">{user?.email}</p>
+            <h2 className="text-3xl font-bold text-sport-navy">{user?.firstName} {user?.lastName}</h2>
+            <p className="text-gray-600 mt-2">{user?.email}</p>
           </div>
 
-          <div className="mt-8 border-t pt-8">
-            <div className="grid grid-cols-2 gap-4">
-              <div className="bg-gray-50 p-4 rounded-md">
-                <p className="text-xs text-gray-500 uppercase">Ruolo</p>
-                <p className="font-bold">{user?.role}</p>
+          <div className="mt-8 border-t border-gray-200 pt-8">
+            <h3 className="text-xl font-semibold text-sport-navy mb-6">Informazioni Account</h3>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <div className="bg-gradient-to-br from-sport-teal/10 to-sport-lime/10 p-6 rounded-lg">
+                <p className="text-xs text-sport-teal uppercase font-semibold mb-2">Ruolo</p>
+                <p className="font-bold text-sport-navy text-lg capitalize">{user?.role}</p>
               </div>
-              <div className="bg-gray-50 p-4 rounded-md">
-                <p className="text-xs text-gray-500 uppercase">Membro dal</p>
-                <p className="font-bold">Recentemente</p>
+              <div className="bg-gradient-to-br from-sport-navy/10 to-sport-teal/10 p-6 rounded-lg">
+                <p className="text-xs text-sport-navy uppercase font-semibold mb-2">Stato</p>
+                <p className="font-bold text-sport-teal text-lg">Attivo</p>
               </div>
             </div>
           </div>
