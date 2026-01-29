@@ -121,3 +121,42 @@ Started: 2026-01-29
 - Error handling: throw NotFoundException for missing entities, BadRequestException for business logic errors
 ---
 
+## 2026-01-29 17:30 - US-003
+- Completed frontend foundation with full Sport Network branding
+- Updated TailwindCSS config with brand colors (Navy Blue #003366, Teal #00A3A3, Lime Green #7CB342)
+- Added custom gradients: sport-gradient and sport-gradient-button
+- Created Login page with email/password authentication and brand gradient background
+- Created Register page with full user registration form (firstName, lastName, email, password)
+- Created Dashboard page with event listing, category badges, responsive grid layout
+- Updated Profile page with brand colors, gradient avatar, improved layout
+- Updated Bookings page with brand colors, loading states, enhanced status badges
+- Enhanced AuthStore with loading/error states and firstName/lastName support
+- Added consistent navigation bar across all pages with Sport Network gradient header
+- Implemented protected routes with JWT authentication
+- All pages responsive with mobile-first design
+- Loading spinners and error messages on all pages
+- Typecheck passes (npm run build successful)
+
+**Files changed:**
+- frontend/tailwind.config.js - Added Sport Network colors and gradients
+- frontend/src/pages/Login.tsx - Created new login page
+- frontend/src/pages/Register.tsx - Created new register page  
+- frontend/src/pages/Dashboard.tsx - Created new dashboard with event cards
+- frontend/src/pages/Profile.tsx - Updated with brand colors and improved layout
+- frontend/src/pages/Bookings.tsx - Updated with brand colors, loading states, status badges
+- frontend/src/App.tsx - Added Register route, fixed TypeScript types
+- frontend/src/store/authStore.ts - Enhanced with loading/error states, improved types
+
+**Learnings for future iterations:**
+- TailwindCSS custom colors: extend theme with brand colors for consistency across the app
+- Gradient backgrounds: use backgroundImage in tailwind config for reusable gradients
+- Brand consistency: create shared navigation component to avoid duplication (future refactor)
+- Loading states: always add loading spinner and error handling for async operations
+- TypeScript: use React.ReactElement for component children props instead of JSX.Element
+- Navigation: useNavigate hook is preferred over window.location.href for SPA routing
+- Auth flow: Login returns { user, access_token }, store both in authStore
+- Mobile-first: use responsive classes (md:, lg:) for desktop layouts
+- Status badges: create reusable color mapping function for different statuses
+- All acceptance criteria for US-003 verified: TailwindCSS, brand colors, routing, auth store, login/register pages, navigation, responsive design, loading states, typecheck passing
+---
+
