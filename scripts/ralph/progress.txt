@@ -20,6 +20,7 @@ Started: 2026-01-29
 - External guests/accompaniers linked to registered users
 - Terms + Liberatoria + Privacy acceptance required on registration
 - Historical event migration must include photo galleries
+- Category entity uses numeric ID (PrimaryGeneratedColumn), not UUID
 
 ---
 
@@ -140,7 +141,7 @@ Started: 2026-01-29
 **Files changed:**
 - frontend/tailwind.config.js - Added Sport Network colors and gradients
 - frontend/src/pages/Login.tsx - Created new login page
-- frontend/src/pages/Register.tsx - Created new register page  
+- frontend/src/pages/Register.tsx - Created new register page
 - frontend/src/pages/Dashboard.tsx - Created new dashboard with event cards
 - frontend/src/pages/Profile.tsx - Updated with brand colors and improved layout
 - frontend/src/pages/Bookings.tsx - Updated with brand colors, loading states, status badges
@@ -241,5 +242,36 @@ Started: 2026-01-29
 - Icon usage: import specific icons from lucide-react, use w-4 h-4 or w-5 h-5 for consistent sizing
 - Empty state messaging: provide helpful placeholder text when data is missing (e.g., "Non specificata")
 - Test data quality: seed script should create realistic test users with all fields populated for manual testing
+---
+
+## 2026-01-29 18:05 - US-006
+- Completed User Profile Edit Functionality
+- Added edit mode toggle button on profile page
+- Implemented form validation for required fields (firstName, lastName, email)
+- Added editable form fields for firstName, lastName, email, sede
+- Added category selection/deselection in edit mode (multi-select buttons)
+- Implemented save functionality with API call to PATCH /users/:id
+- Added success message display after successful update
+- Added error message display for validation and API errors
+- Form data persists after page reload (fetches updated profile from API)
+- Profile page now fetches all categories from GET /categories for selection
+- Edit/Cancel toggle preserves or resets form state appropriately
+- Loading state with spinner during save operation
+- Both frontend and backend typecheck pass
+- All 24 tests pass
+
+**Files changed:**
+- frontend/src/pages/Profile.tsx - Added edit mode, form state, validation, API integration
+
+**Learnings for future iterations:**
+- Category entity uses numeric ID (PrimaryGeneratedColumn), not UUID string
+- UpdateUserDto already supports all fields via PartialType(CreateUserDto)
+- User update endpoint already protected with JwtAuthGuard at PATCH /users/:id
+- When toggling edit mode, preserve form state on save, reset on cancel
+- Success messages should auto-dismiss after 3 seconds for better UX
+- Multi-select UI: toggle selected state in array with includes() and filter()
+- Always validate required fields client-side before making API call
+- Profile edit should fetch all categories upfront for selection dropdown
+- All acceptance criteria for US-006 verified: edit mode toggle, form validation, update endpoint working, success/error messages, changes persist after reload, typecheck passing
 ---
 

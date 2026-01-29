@@ -2,31 +2,65 @@ import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuthStore } from '../store/authStore';
 import axios from '../api/axios';
-import { MapPin, Calendar, Heart, User as UserIcon } from 'lucide-react';
+import { MapPin, Calendar, Heart, User as UserIcon, Edit2, Save, X } from 'lucide-react';
+
+interface Category {
+  id: number;
+  name: string;
+  description?: string;
+}
 
 export const Profile = () => {
   const { user: storeUser, setUser, logout } = useAuthStore();
   const navigate = useNavigate();
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [isEditing, setIsEditing] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [successMessage, setSuccessMessage] = useState<string | null>(null);
+  const [allCategories, setAllCategories] = useState<Category[]>([]);
 
-  // Fetch user profile with full details on component mount
+  // Form state
+  const [formData, setFormData] = useState({
+    firstName: '',
+    lastName: '',
+    email: '',
+    sede: '',
+    preferredCategoryIds: [] as number[],
+  });
+
+  // Fetch user profile and categories on component mount
   useEffect(() => {
-    const fetchProfile = async () => {
+    const fetchData = async () => {
       try {
         setLoading(true);
-        const response = await axios.get('/users/profile');
-        setUser(response.data);
+        const [profileResponse, categoriesResponse] = await Promise.all([
+          axios.get('/users/profile'),
+          axios.get('/categories'),
+        ]);
+        setUser(profileResponse.data);
+        setAllCategories(categoriesResponse.data);
+
+        // Initialize form data
+        const user = profileResponse.data;
+        setFormData({
+          firstName: user.firstName || '',
+          lastName: user.lastName || '',
+          email: user.email || '',
+          sede: user.sede || '',
+          preferredCategoryIds: user.preferredCategories?.map((c: Category) => c.id) || [],
+        });
+
         setError(null);
       } catch (err: any) {
-        console.error('Failed to fetch profile:', err);
+        console.error('Failed to fetch data:', err);
         setError('Unable to load profile data');
       } finally {
         setLoading(false);
       }
     };
 
-    fetchProfile();
+    fetchData();
   }, [setUser]);
 
   const handleLogout = () => {
@@ -42,6 +76,72 @@ export const Profile = () => {
       month: 'long',
       day: 'numeric',
     });
+  };
+
+  const handleEditToggle = () => {
+    if (isEditing) {
+      // Cancel editing - reset form to current user data
+      setFormData({
+        firstName: storeUser?.firstName || '',
+        lastName: storeUser?.lastName || '',
+        email: storeUser?.email || '',
+        sede: storeUser?.sede || '',
+        preferredCategoryIds: storeUser?.preferredCategories?.map((c) => c.id) || [],
+      });
+      setSuccessMessage(null);
+      setError(null);
+    }
+    setIsEditing(!isEditing);
+  };
+
+  const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const { name, value } = e.target;
+    setFormData((prev) => ({ ...prev, [name]: value }));
+  };
+
+  const handleCategoryToggle = (categoryId: number) => {
+    setFormData((prev) => {
+      const isSelected = prev.preferredCategoryIds.includes(categoryId);
+      return {
+        ...prev,
+        preferredCategoryIds: isSelected
+          ? prev.preferredCategoryIds.filter((id) => id !== categoryId)
+          : [...prev.preferredCategoryIds, categoryId],
+      };
+    });
+  };
+
+  const handleSave = async () => {
+    try {
+      setSaving(true);
+      setError(null);
+      setSuccessMessage(null);
+
+      // Validation
+      if (!formData.firstName.trim() || !formData.lastName.trim()) {
+        setError('Nome e cognome sono obbligatori');
+        return;
+      }
+
+      if (!formData.email.trim() || !formData.email.includes('@')) {
+        setError('Email valida è obbligatoria');
+        return;
+      }
+
+      // Update profile via API
+      const response = await axios.patch(`/users/${storeUser?.id}`, formData);
+      setUser(response.data);
+      setIsEditing(false);
+      setSuccessMessage('Profilo aggiornato con successo!');
+
+      // Clear success message after 3 seconds
+      setTimeout(() => setSuccessMessage(null), 3000);
+    } catch (err: any) {
+      console.error('Failed to update profile:', err);
+      setError(err.response?.data?.message || 'Impossibile aggiornare il profilo');
+    } finally {
+      setSaving(false);
+    }
   };
 
   if (loading) {
@@ -93,17 +193,116 @@ export const Profile = () => {
           </div>
         )}
 
+        {successMessage && (
+          <div className="bg-green-50 border border-green-200 text-green-700 px-4 py-3 rounded-lg mb-6">
+            {successMessage}
+          </div>
+        )}
+
         {/* Profile Header Card */}
         <div className="bg-white rounded-xl shadow-md p-6 sm:p-8 mb-6">
+          <div className="flex justify-between items-start mb-6">
+            <h3 className="text-xl font-semibold text-sport-navy">Il Mio Profilo</h3>
+            <button
+              onClick={handleEditToggle}
+              className={`flex items-center gap-2 px-4 py-2 rounded-lg font-semibold transition-colors ${
+                isEditing
+                  ? 'bg-gray-200 text-gray-700 hover:bg-gray-300'
+                  : 'bg-sport-gradient text-white hover:opacity-90'
+              }`}
+            >
+              {isEditing ? (
+                <>
+                  <X className="w-4 h-4" />
+                  Annulla
+                </>
+              ) : (
+                <>
+                  <Edit2 className="w-4 h-4" />
+                  Modifica
+                </>
+              )}
+            </button>
+          </div>
+
           <div className="flex flex-col items-center">
             <div className="w-20 h-20 sm:w-24 sm:h-24 bg-sport-gradient rounded-full flex items-center justify-center text-2xl sm:text-3xl font-bold mb-4 text-white">
-              {storeUser?.firstName?.[0]?.toUpperCase() || 'U'}
-              {storeUser?.lastName?.[0]?.toUpperCase() || 'S'}
+              {(isEditing ? formData.firstName : storeUser?.firstName)?.[0]?.toUpperCase() || 'U'}
+              {(isEditing ? formData.lastName : storeUser?.lastName)?.[0]?.toUpperCase() || 'S'}
             </div>
-            <h2 className="text-2xl sm:text-3xl font-bold text-sport-navy text-center">
-              {storeUser?.firstName || ''} {storeUser?.lastName || ''}
-            </h2>
-            <p className="text-gray-600 mt-2 text-sm sm:text-base">{storeUser?.email}</p>
+
+            {isEditing ? (
+              <div className="w-full max-w-md space-y-4">
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-1">Nome *</label>
+                  <input
+                    type="text"
+                    name="firstName"
+                    value={formData.firstName}
+                    onChange={handleInputChange}
+                    className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-sport-teal focus:border-transparent"
+                    required
+                  />
+                </div>
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-1">Cognome *</label>
+                  <input
+                    type="text"
+                    name="lastName"
+                    value={formData.lastName}
+                    onChange={handleInputChange}
+                    className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-sport-teal focus:border-transparent"
+                    required
+                  />
+                </div>
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-1">Email *</label>
+                  <input
+                    type="email"
+                    name="email"
+                    value={formData.email}
+                    onChange={handleInputChange}
+                    className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-sport-teal focus:border-transparent"
+                    required
+                  />
+                </div>
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-1">Sede</label>
+                  <input
+                    type="text"
+                    name="sede"
+                    value={formData.sede}
+                    onChange={handleInputChange}
+                    placeholder="es. Cascina Costa, Vergiate"
+                    className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-sport-teal focus:border-transparent"
+                  />
+                </div>
+                <button
+                  onClick={handleSave}
+                  disabled={saving}
+                  className="w-full bg-sport-gradient text-white py-3 rounded-lg font-semibold hover:opacity-90 transition-opacity disabled:opacity-50 flex items-center justify-center gap-2"
+                >
+                  {saving ? (
+                    <>
+                      <div className="animate-spin rounded-full h-5 w-5 border-2 border-white border-t-transparent"></div>
+                      Salvataggio...
+                    </>
+                  ) : (
+                    <>
+                      <Save className="w-4 h-4" />
+                      Salva Modifiche
+                    </>
+                  )}
+                </button>
+              </div>
+            ) : (
+              <>
+                <h2 className="text-2xl sm:text-3xl font-bold text-sport-navy text-center">
+                  {storeUser?.firstName || ''} {storeUser?.lastName || ''}
+                </h2>
+                <p className="text-gray-600 mt-2 text-sm sm:text-base">{storeUser?.email}</p>
+              </>
+            )}
           </div>
         </div>
 
@@ -153,7 +352,31 @@ export const Profile = () => {
             <Heart className="w-5 h-5" />
             Sport Preferiti
           </h3>
-          {storeUser?.preferredCategories && storeUser.preferredCategories.length > 0 ? (
+          {isEditing ? (
+            <div className="space-y-3">
+              <p className="text-sm text-gray-600 mb-4">
+                Seleziona gli sport che ti interessano (clicca per selezionare/deselezionare):
+              </p>
+              <div className="flex flex-wrap gap-2 sm:gap-3">
+                {allCategories.map((category) => {
+                  const isSelected = formData.preferredCategoryIds.includes(category.id);
+                  return (
+                    <button
+                      key={category.id}
+                      onClick={() => handleCategoryToggle(category.id)}
+                      className={`px-3 sm:px-4 py-2 rounded-full font-semibold text-xs sm:text-sm shadow-md hover:shadow-lg transition-all ${
+                        isSelected
+                          ? 'bg-sport-gradient text-white'
+                          : 'bg-gray-200 text-gray-700 hover:bg-gray-300'
+                      }`}
+                    >
+                      {category.name}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          ) : storeUser?.preferredCategories && storeUser.preferredCategories.length > 0 ? (
             <div className="flex flex-wrap gap-2 sm:gap-3">
               {storeUser.preferredCategories.map((category) => (
                 <div
