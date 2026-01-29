@@ -1,26 +1,84 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, NotFoundException, BadRequestException } from '@nestjs/common';
+import { InjectRepository } from '@nestjs/typeorm';
+import { Repository } from 'typeorm';
+import { Booking } from './entities/booking.entity';
+import { Event } from '../events/entities/event.entity';
+import { User } from '../users/entities/user.entity';
 import { CreateBookingDto } from './dto/create-booking.dto';
 import { UpdateBookingDto } from './dto/update-booking.dto';
 
 @Injectable()
 export class BookingsService {
-  create(createBookingDto: CreateBookingDto) {
-    return 'This action adds a new booking';
+  constructor(
+    @InjectRepository(Booking)
+    private bookingsRepository: Repository<Booking>,
+    @InjectRepository(Event)
+    private eventsRepository: Repository<Event>,
+    @InjectRepository(User)
+    private usersRepository: Repository<User>,
+  ) {}
+
+  async create(createBookingDto: CreateBookingDto, userId: string): Promise<Booking> {
+    const event = await this.eventsRepository.findOne({
+      where: { id: createBookingDto.eventId },
+      relations: ['bookings'],
+    });
+
+    if (!event) {
+      throw new NotFoundException(`Event with ID ${createBookingDto.eventId} not found`);
+    }
+
+    // Check if event has reached max capacity
+    if (event.bookings && event.bookings.length >= event.maxParticipants) {
+      throw new BadRequestException('Event is fully booked');
+    }
+
+    const user = await this.usersRepository.findOne({ where: { id: userId } });
+    if (!user) {
+      throw new NotFoundException(`User with ID ${userId} not found`);
+    }
+
+    const booking = this.bookingsRepository.create({
+      ...createBookingDto,
+      event,
+      user,
+    });
+
+    return this.bookingsRepository.save(booking);
   }
 
-  findAll() {
-    return `This action returns all bookings`;
+  async findAll(): Promise<Booking[]> {
+    return this.bookingsRepository.find({ relations: ['event', 'user'] });
   }
 
-  findOne(id: number) {
-    return `This action returns a #${id} booking`;
+  async findByUser(userId: string): Promise<Booking[]> {
+    return this.bookingsRepository.find({
+      where: { user: { id: userId } },
+      relations: ['event', 'event.category'],
+    });
   }
 
-  update(id: number, updateBookingDto: UpdateBookingDto) {
-    return `This action updates a #${id} booking`;
+  async findOne(id: string): Promise<Booking> {
+    const booking = await this.bookingsRepository.findOne({
+      where: { id },
+      relations: ['event', 'user'],
+    });
+
+    if (!booking) {
+      throw new NotFoundException(`Booking with ID ${id} not found`);
+    }
+
+    return booking;
   }
 
-  remove(id: number) {
-    return `This action removes a #${id} booking`;
+  async update(id: string, updateBookingDto: UpdateBookingDto): Promise<Booking> {
+    const booking = await this.findOne(id);
+    Object.assign(booking, updateBookingDto);
+    return this.bookingsRepository.save(booking);
+  }
+
+  async remove(id: string): Promise<void> {
+    const booking = await this.findOne(id);
+    await this.bookingsRepository.remove(booking);
   }
 }
