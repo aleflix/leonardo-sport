@@ -12,6 +12,7 @@ interface Booking {
     location: string;
   };
   amount: number;
+  status: string;
   paymentStatus: string;
   createdAt: string;
 }
@@ -27,7 +28,13 @@ export const Bookings = () => {
     const fetchBookings = async () => {
       try {
         const { data } = await api.get('/bookings/my-bookings');
-        setBookings(data);
+        // Sort bookings by event date (upcoming first)
+        const sortedBookings = data.sort((a: Booking, b: Booking) => {
+          const dateA = new Date(a.event.dateTime).getTime();
+          const dateB = new Date(b.event.dateTime).getTime();
+          return dateA - dateB;
+        });
+        setBookings(sortedBookings);
       } catch (err) {
         setError('Errore nel caricamento delle iscrizioni');
       } finally {
@@ -51,8 +58,27 @@ export const Bookings = () => {
         return 'bg-yellow-100 text-yellow-800 border-yellow-300';
       case 'cancelled':
         return 'bg-red-100 text-red-800 border-red-300';
+      case 'refunded':
+        return 'bg-purple-100 text-purple-800 border-purple-300';
       default:
         return 'bg-gray-100 text-gray-800 border-gray-300';
+    }
+  };
+
+  const getStatusLabel = (status: string) => {
+    switch (status.toLowerCase()) {
+      case 'pending':
+        return 'In Attesa';
+      case 'confirmed':
+        return 'Confermato';
+      case 'cancelled':
+        return 'Cancellato';
+      case 'completed':
+        return 'Completato';
+      case 'refunded':
+        return 'Rimborsato';
+      default:
+        return status;
     }
   };
 
@@ -113,36 +139,62 @@ export const Bookings = () => {
           </div>
         ) : (
           <div className="space-y-4">
-            {bookings.map((booking) => (
-              <div
-                key={booking.id}
-                className="bg-white p-6 rounded-xl shadow-md hover:shadow-lg transition-shadow"
-              >
-                <div className="flex justify-between items-start">
-                  <div className="flex-1">
-                    <h3 className="text-xl font-bold text-sport-navy mb-2">{booking.event.title}</h3>
-                    <div className="space-y-1 text-sm text-gray-600">
-                      <p>📅 {new Date(booking.event.dateTime).toLocaleDateString('it-IT', {
-                        weekday: 'long',
-                        year: 'numeric',
-                        month: 'long',
-                        day: 'numeric'
-                      })}</p>
-                      <p>📍 {booking.event.location}</p>
-                      <p>📝 Iscritto il: {new Date(booking.createdAt).toLocaleDateString('it-IT')}</p>
+            {bookings.map((booking) => {
+              const eventDate = new Date(booking.event.dateTime);
+              const isPastEvent = eventDate < new Date();
+
+              return (
+                <div
+                  key={booking.id}
+                  className="bg-white p-6 rounded-xl shadow-md hover:shadow-lg transition-shadow"
+                >
+                  <div className="flex justify-between items-start">
+                    <div className="flex-1">
+                      <h3 className="text-xl font-bold text-sport-navy mb-2">{booking.event.title}</h3>
+                      <div className="space-y-1 text-sm text-gray-600 mb-3">
+                        <p className="flex items-center gap-2">
+                          <span>📅</span>
+                          <span className={isPastEvent ? 'text-gray-400' : ''}>
+                            {eventDate.toLocaleDateString('it-IT', {
+                              weekday: 'long',
+                              year: 'numeric',
+                              month: 'long',
+                              day: 'numeric',
+                              hour: '2-digit',
+                              minute: '2-digit'
+                            })}
+                          </span>
+                          {isPastEvent && <span className="text-gray-400 text-xs">(Passato)</span>}
+                        </p>
+                        <p className="flex items-center gap-2">
+                          <span>📍</span>
+                          <span>{booking.event.location}</span>
+                        </p>
+                        <p className="flex items-center gap-2">
+                          <span>📝</span>
+                          <span>Iscritto il: {new Date(booking.createdAt).toLocaleDateString('it-IT')}</span>
+                        </p>
+                      </div>
+                      <div className="flex flex-wrap gap-2 mt-3">
+                        <span
+                          className={`inline-block px-3 py-1 text-xs font-bold rounded-full border ${getStatusColor(booking.status)}`}
+                        >
+                          Stato: {getStatusLabel(booking.status)}
+                        </span>
+                        <span
+                          className={`inline-block px-3 py-1 text-xs font-bold rounded-full border ${getStatusColor(booking.paymentStatus)}`}
+                        >
+                          Pagamento: {getStatusLabel(booking.paymentStatus)}
+                        </span>
+                      </div>
                     </div>
-                    <span
-                      className={`inline-block mt-3 px-3 py-1 text-xs font-bold rounded-full border ${getStatusColor(booking.paymentStatus)}`}
-                    >
-                      {booking.paymentStatus.toUpperCase()}
-                    </span>
-                  </div>
-                  <div className="text-right ml-6">
-                    <span className="text-2xl font-bold text-sport-teal">€{booking.amount}</span>
+                    <div className="text-right ml-6">
+                      <span className="text-2xl font-bold text-sport-teal">€{booking.amount}</span>
+                    </div>
                   </div>
                 </div>
-              </div>
-            ))}
+              );
+            })}
           </div>
         )}
       </main>

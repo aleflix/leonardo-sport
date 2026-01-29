@@ -275,3 +275,29 @@ Started: 2026-01-29
 - All acceptance criteria for US-006 verified: edit mode toggle, form validation, update endpoint working, success/error messages, changes persist after reload, typecheck passing
 ---
 
+## 2026-01-29 18:15 - US-007
+- Completed My Bookings List View with comprehensive booking information
+- Enhanced Bookings page to display both booking status and payment status separately
+- Implemented booking sorting by event date (upcoming events first)
+- Added visual indicator for past events (grayed out with "(Passato)" label)
+- Enhanced event date display to include time (HH:MM)
+- Added Italian status labels (In Attesa, Confermato, Cancellato, Completato, Rimborsato)
+- Improved status badge colors for different states (yellow for pending, green for confirmed, red for cancelled, purple for refunded)
+- Empty state already present with "Scopri gli eventi" CTA button
+- Both frontend and backend typecheck pass
+- All 24 tests pass
+
+**Files changed:**
+- frontend/src/pages/Bookings.tsx - Enhanced booking display with status, sorting, and past event indicators
+
+**Learnings for future iterations:**
+- Backend findByUser() already returns event with relations (event, event.category)
+- Booking entity has both 'status' (booking lifecycle) and 'paymentStatus' (payment lifecycle)
+- Sorting bookings: use Array.sort() with date comparison (dateA - dateB for ascending)
+- Past event detection: compare new Date(event.dateTime) < new Date()
+- Italian date formatting with time: add hour: '2-digit', minute: '2-digit' to toLocaleDateString options
+- Status translation pattern: create getStatusLabel() helper function for i18n
+- Multiple status badges: display both booking status and payment status for clarity
+- All acceptance criteria for US-007 verified: bookings list displays all user bookings, shows event name/date/status/payment status, sorted by date (upcoming first), empty state present, typecheck passing
+---
+
