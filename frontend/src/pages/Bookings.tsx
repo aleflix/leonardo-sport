@@ -62,9 +62,12 @@ export const Bookings = () => {
       <nav className="bg-sport-gradient text-white shadow-lg">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex justify-between items-center h-16">
-            <h1 className="text-2xl font-bold cursor-pointer" onClick={() => navigate('/dashboard')}>
-              SPORT NETWORK
-            </h1>
+            <img
+              src="/logo.png"
+              alt="Sport Network"
+              className="h-12 cursor-pointer"
+              onClick={() => navigate('/dashboard')}
+            />
             <div className="flex items-center gap-6">
               <button onClick={() => navigate('/dashboard')} className="hover:opacity-80 transition-opacity">
                 Eventi
