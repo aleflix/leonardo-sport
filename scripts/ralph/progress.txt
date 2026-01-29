@@ -25,14 +25,18 @@ Started: 2026-01-29
 
 ## Previous Iterations Summary (Manual Iterations 1-4)
 
-### Iteration 1-3: Initial Setup
+### Iteration 1-3: Initial Setup (US-001, US-002, US-003)
 - Set up NestJS backend with auth, users, events, categories modules
 - Set up React frontend with basic routing
 - Implemented authentication flow with JWT
+- **STATUS**: Needs verification and completion via Ralph Loop
 
-### Iteration 4: Booking System
+### Iteration 4: Booking System (US-004)
 - Implemented Placeholder Booking Logic (simulated payments)
 - Seeded initial events
 - Created bookings module with entity and service
+- **STATUS**: Needs verification and completion via Ralph Loop
+
+**IMPORTANT**: Ralph Loop will start from US-001 to verify, test, and complete the foundation before moving to new features.
 
 ---

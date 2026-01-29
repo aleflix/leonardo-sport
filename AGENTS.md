@@ -199,25 +199,38 @@ Not only Leonardo Elicotteri employees, but also:
 
 ## Next Steps (User Stories Order)
 
+**Phase 0: Foundation Verification (US-001 to US-004)** - START HERE
+- Verify and complete backend auth foundation
+- Verify and complete core modules (users, events, categories)
+- Verify and complete frontend foundation with brand colors
+- Verify and complete bookings module + seeding
+
 **Phase 1: Core User Features (US-005 to US-010)**
 - User profile (view/edit)
 - My bookings (list/cancel)
 - Event browsing and registration
 
-**Phase 2: Payments & Notifications (US-011, US-012, US-017, US-018, US-019, US-020)**
+**Phase 2: Payments & Notifications (US-011, US-012, US-017, US-018, US-019, US-020)** (priorities 11-20)
 - Stripe integration (frontend + backend)
 - Calendar invites (.ics)
 - Email digest and reminders
 - Web Push notifications
 - Automated refunds
 
-**Phase 3: Admin & Sport Champions (US-013, US-014, US-015, US-016, US-022)**
+**Phase 3: Admin & Sport Champions (US-013, US-014, US-015, US-016, US-022)** (priorities 13-16, 22)
 - Admin dashboard and user management
 - Event management
 - Gallery & updates (Sport Champions)
 - Basic reporting
 
-**Phase 4: PWA & Finalization (US-021, US-023, US-024, US-025)**
+**Phase 4: Multi-Site, External Users, Terms (US-026, US-027, US-028, US-029, US-030)** (priorities 26-30)
+- Multi-site support
+- External participants & guests
+- Terms, privacy, waiver acceptance
+- Category seeding
+- Email configuration
+
+**Phase 5: PWA & Finalization (US-021, US-023, US-024, US-025)** (priorities 21, 23-25)
 - Data migration tools
 - PWA configuration
 - Documentation and training materials
