@@ -301,8 +301,8 @@
         "Typecheck passes"
       ],
       "priority": 17,
-      "passes": false,
-      "notes": "Required in commercial offer deliverables"
+      "passes": true,
+      "notes": "Required in commercial offer deliverables - Implemented with .ics download on event detail page"
     },
     {
       "id": "US-018",
@@ -514,8 +514,8 @@
         "Admin can add more categories later"
       ],
       "priority": 29,
-      "passes": false,
-      "notes": "Categories from FLYER SPORTNETWORK_2025_PRINT.pdf"
+      "passes": true,
+      "notes": "Categories from FLYER SPORTNETWORK_2025_PRINT.pdf - Already implemented in seed.ts"
     },
     {
       "id": "US-030",

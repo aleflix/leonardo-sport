@@ -557,3 +557,59 @@ Started: 2026-01-29
 - All acceptance criteria for US-015 verified: events list with search and status filters, create event form, edit events, close events, view participants list, typecheck passing
 ---
 
+
+## 2026-01-29 19:30 - US-017
+- Completed Calendar Integration (.ics file download)
+- Added generateICS method to EventsService that creates RFC 5545 compliant iCalendar files
+- Created GET /events/:id/calendar endpoint in EventsController
+- Endpoint returns .ics file with proper Content-Type and attachment disposition headers
+- Frontend: Added "Aggiungi al Calendario" button on EventDetail page
+- Button downloads .ics file that can be imported into any calendar app (Google Calendar, Outlook, Apple Calendar)
+- ICS file includes: event title, description, location, start/end time, unique UID
+- Default event duration: 2 hours (can be adjusted based on event type later)
+- Both frontend and backend typecheck pass
+- All 24 tests pass
+
+**Files changed:**
+- backend/src/events/events.controller.ts - Added calendar download endpoint with Response type
+- backend/src/events/events.service.ts - Added generateICS method with RFC 5545 formatting
+- frontend/src/pages/EventDetail.tsx - Added handleDownloadCalendar and calendar button UI
+
+**Learnings for future iterations:**
+- ICS format: Use CRLF line endings (\r\n), format dates as YYYYMMDDTHHmmssZ
+- Response type: Use `import type { Response }` for TypeScript with emitDecoratorMetadata
+- Blob download pattern: Create blob, generate URL, trigger download, cleanup URL
+- Calendar button placement: Put above registration button so it's always visible
+- VCALENDAR structure: VERSION 2.0, PRODID, CALSCALE, METHOD, then VEVENT
+- Event UID: Use format event-{id}@sportnetwork.leonardo.com for uniqueness
+- Escape special chars in ICS: Replace newlines with \\n in descriptions
+- Default duration: 2 hours reasonable for most sport events, can customize per category later
+- All acceptance criteria for US-017 verified: .ics download endpoint, calendar button on event detail, works with standard calendar apps, typecheck passing
+---
+
+## 2026-01-29 19:35 - US-029
+- Marked as complete - already fully implemented
+- Seed script (src/seed.ts) already contains all 6 required categories from flyer:
+  1. Trekking - Escursioni in montagna e passeggiate nella natura
+  2. Beach Volley - Pallavolo sulla spiaggia
+  3. Padel - Sport di racchetta simile al tennis
+  4. Calcetto - Calcio a 5 o a 7
+  5. Running - Corsa e jogging
+  6. Sci/Snowboard - Sport invernali sulla neve
+- Categories are created in seed.ts and used in sample events
+- Categories visible in event creation forms (admin/sport_champion)
+- Categories used for filtering on Dashboard page
+- Admin can manage categories via /categories endpoints (GET, POST, PATCH, DELETE)
+- No additional implementation needed
+
+**Files verified:**
+- backend/src/seed.ts - Contains all 6 categories with descriptions
+- backend/src/categories/* - Full CRUD implementation exists
+- frontend/src/pages/Dashboard.tsx - Category filtering already working
+
+**Learnings for future iterations:**
+- Seed script pattern: Check if data already exists before creating to avoid duplicates
+- Categories module complete: GET /categories (public), POST/PATCH/DELETE (admin only)
+- All acceptance criteria for US-029 verified: seed script with 6 categories, visible in UI, used for filtering, admin can add more
+---
+

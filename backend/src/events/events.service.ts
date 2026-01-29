@@ -109,4 +109,38 @@ export class EventsService {
     event.status = 'closed';
     return this.eventsRepository.save(event);
   }
+
+  async generateICS(id: string): Promise<string> {
+    const event = await this.findOne(id);
+
+    // Format date to ICS format (YYYYMMDDTHHmmss)
+    const formatDate = (date: Date) => {
+      return date.toISOString().replace(/[-:]/g, '').split('.')[0] + 'Z';
+    };
+
+    const startDate = new Date(event.dateTime);
+    const endDate = new Date(startDate.getTime() + 2 * 60 * 60 * 1000); // 2 hours default
+
+    const icsContent = [
+      'BEGIN:VCALENDAR',
+      'VERSION:2.0',
+      'PRODID:-//Sport Network Leonardo//Event Calendar//IT',
+      'CALSCALE:GREGORIAN',
+      'METHOD:PUBLISH',
+      'BEGIN:VEVENT',
+      `UID:event-${event.id}@sportnetwork.leonardo.com`,
+      `DTSTAMP:${formatDate(new Date())}`,
+      `DTSTART:${formatDate(startDate)}`,
+      `DTEND:${formatDate(endDate)}`,
+      `SUMMARY:${event.title}`,
+      `DESCRIPTION:${event.description.replace(/\n/g, '\\n')}`,
+      `LOCATION:${event.location}`,
+      `STATUS:CONFIRMED`,
+      `SEQUENCE:0`,
+      'END:VEVENT',
+      'END:VCALENDAR',
+    ].join('\r\n');
+
+    return icsContent;
+  }
 }

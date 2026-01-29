@@ -100,6 +100,25 @@ export const EventDetail = () => {
     setShowConfirmation(true);
   };
 
+  const handleDownloadCalendar = async () => {
+    try {
+      const response = await api.get(`/events/${id}/calendar`, {
+        responseType: 'blob',
+      });
+      const blob = new Blob([response.data], { type: 'text/calendar' });
+      const url = window.URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = `event-${id}.ics`;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      window.URL.revokeObjectURL(url);
+    } catch (err) {
+      console.error('Error downloading calendar:', err);
+    }
+  };
+
   if (loading) {
     return (
       <div className="min-h-screen bg-gray-50 flex items-center justify-center">
@@ -348,6 +367,19 @@ export const EventDetail = () => {
                   Annulla pagamento
                 </button>
               </div>
+            )}
+
+            {/* Add to Calendar Button */}
+            {!showConfirmation && !showPayment && (
+              <button
+                onClick={handleDownloadCalendar}
+                className="w-full py-3 rounded-lg font-semibold text-base mb-4 bg-white border-2 border-sport-teal text-sport-teal hover:bg-sport-teal hover:text-white transition-all flex items-center justify-center gap-2"
+              >
+                <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                </svg>
+                Aggiungi al Calendario
+              </button>
             )}
 
             {/* Registration Button */}
