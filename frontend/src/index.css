@@ -1,3 +1,21 @@
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+@import "tailwindcss";
+
+@theme {
+  /* Sport Network Brand Colors */
+  --color-sport-navy: #003366;
+  --color-sport-teal: #00a3a3;
+  --color-sport-lime: #7cb342;
+  --color-sport-blue-light: #0055a3;
+  --color-sport-blue-medium: #004080;
+  --color-sport-green-light: #9ccc65;
+  --color-sport-green-medium: #689f38;
+}
+
+/* Custom gradients */
+@utility bg-sport-gradient {
+  background: linear-gradient(135deg, #003366 0%, #00a3a3 50%, #7cb342 100%);
+}
+
+@utility bg-sport-gradient-button {
+  background: linear-gradient(135deg, #00a3a3, #7cb342);
+}
