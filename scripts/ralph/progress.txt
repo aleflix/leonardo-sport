@@ -40,3 +40,33 @@ Started: 2026-01-29
 **IMPORTANT**: Ralph Loop will start from US-001 to verify, test, and complete the foundation before moving to new features.
 
 ---
+## 2026-01-29 16:00 - US-001
+- Completed backend foundation verification and enhancement
+- Fixed CreateUserDto with proper validation (email, password strength)
+- Implemented bcrypt password hashing in UsersService.create()
+- Created LoginDto for auth endpoint validation
+- Protected all user endpoints with JwtAuthGuard
+- Added /users/profile endpoint for authenticated users
+- Fixed auth unit tests with proper mocking (AuthService, AuthController)
+- Documented environment variables in backend README
+
+**Files changed:**
+- backend/src/users/dto/create-user.dto.ts - Added validation decorators
+- backend/src/users/users.service.ts - Added bcrypt hashing
+- backend/src/users/users.controller.ts - Added JwtAuthGuard to endpoints
+- backend/src/auth/dto/login.dto.ts - Created new DTO
+- backend/src/auth/auth.controller.ts - Updated to use DTOs
+- backend/src/auth/auth.service.spec.ts - Fixed mocking
+- backend/src/auth/auth.controller.spec.ts - Fixed mocking
+- backend/README.md - Added environment documentation
+
+**Learnings for future iterations:**
+- Empty DTOs need validation: Always check DTOs have proper class-validator decorators
+- Password hashing must happen in service layer, not entity hooks
+- NestJS tests require proper dependency mocking in TestingModule
+- SQLite is configured for dev (app.module.ts:18-22), PostgreSQL env vars ready for production
+- JwtAuthGuard must be imported from auth module when protecting endpoints
+- Manual API testing workflow: start:dev, curl endpoints, verify responses
+- All acceptance criteria for US-001 verified: email validation, JWT, bcrypt, protected routes, CORS, tests passing
+
+---
