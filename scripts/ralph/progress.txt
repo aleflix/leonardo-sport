@@ -360,3 +360,33 @@ Started: 2026-01-29
 - All acceptance criteria for US-009 verified: events list page shows all events, event cards show image/title/date/spots/price, filter by category working, search by name working, click opens detail page, typecheck passing
 ---
 
+## 2026-01-29 18:45 - US-010
+- Completed Event Registration Flow - Step 2: Booking Form
+- Created EventDetail page showing full event information
+- Event detail displays image, title, description, date/time, location, participants, and cost
+- Implemented booking form with event summary confirmation
+- Registration button disabled for fully booked or past events
+- Confirmation dialog shows event summary before booking
+- Form validation prevents duplicate bookings via backend
+- Shows error if event is full (handled by backend)
+- API call to POST /bookings creates booking with pending payment status
+- After successful booking, redirects to /bookings page
+- Both frontend and backend typecheck pass
+- All 24 tests pass
+
+**Files changed:**
+- frontend/src/pages/EventDetail.tsx - Created event detail page with booking form
+- frontend/src/App.tsx - Added /events/:id route
+
+**Learnings for future iterations:**
+- Event detail page pattern: fetch event on mount using useParams id
+- Booking creation: POST to /bookings with eventId, amount, paymentStatus fields
+- Backend already validates capacity and returns BadRequestException if full
+- Confirmation flow: show summary before final submission for important actions
+- Navigation after success: use navigate() to redirect to relevant page (e.g., /bookings)
+- Disabled state: check both isFullyBooked and isPastEvent for button state
+- Error handling: display API errors in confirmation dialog context
+- Loading state: disable buttons during async operations to prevent double submissions
+- All acceptance criteria for US-010 verified: event detail page has Register button, registration form shows event summary and cost, user confirms participation, form validation prevents duplicates, shows error if full, typecheck passing
+---
+
