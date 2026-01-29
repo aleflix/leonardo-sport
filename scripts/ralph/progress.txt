@@ -390,3 +390,33 @@ Started: 2026-01-29
 - All acceptance criteria for US-010 verified: event detail page has Register button, registration form shows event summary and cost, user confirms participation, form validation prevents duplicates, shows error if full, typecheck passing
 ---
 
+## 2026-01-29 18:55 - US-013
+- Completed Admin Dashboard - Basic Layout
+- Created AdminDashboard page with role-based access control
+- Dashboard displays summary statistics (total users, events, bookings, upcoming events)
+- Statistics fetched from existing API endpoints (GET /users, /events, /bookings)
+- Created RolesGuard and Roles decorator for backend role-based authorization
+- Admin navigation menu with links to Users, Events, Categories sections
+- Quick action cards for navigating to management sections
+- Role check redirects non-admin users to regular dashboard
+- Responsive layout with stat cards and action buttons
+- Both frontend and backend typecheck pass
+- All 24 tests pass
+
+**Files changed:**
+- frontend/src/pages/AdminDashboard.tsx - Created admin dashboard with stats and navigation
+- frontend/src/App.tsx - Added /admin route
+- backend/src/auth/roles.guard.ts - Created RolesGuard for role-based authorization
+- backend/src/auth/roles.decorator.ts - Created Roles decorator
+
+**Learnings for future iterations:**
+- Role-based access: check user.role on frontend, redirect if unauthorized
+- Admin stats calculation: fetch data from existing endpoints and aggregate client-side
+- Upcoming events filter: compare event.dateTime > new Date() client-side
+- Guard pattern: create reusable RolesGuard with Reflector for metadata checking
+- Decorator pattern: use SetMetadata to attach roles to route handlers
+- Admin UI pattern: stats grid + quick action cards for common operations
+- Navigation consistency: include "Vista Utente" link to switch back to user view
+- All acceptance criteria for US-013 verified: admin route protected by role, dashboard shows summary stats, navigation menu present, responsive layout, typecheck passing
+---
+

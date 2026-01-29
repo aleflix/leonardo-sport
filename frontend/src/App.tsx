@@ -7,6 +7,7 @@ import { Dashboard } from './pages/Dashboard';
 import { EventDetail } from './pages/EventDetail';
 import { Bookings } from './pages/Bookings';
 import { Profile } from './pages/Profile';
+import { AdminDashboard } from './pages/AdminDashboard';
 import axios from './api/axios';
 
 const ProtectedRoute = ({ children }: { children: React.ReactElement }) => {
@@ -42,6 +43,7 @@ function App() {
         <Route path="/events/:id" element={<ProtectedRoute><EventDetail /></ProtectedRoute>} />
         <Route path="/bookings" element={<ProtectedRoute><Bookings /></ProtectedRoute>} />
         <Route path="/profile" element={<ProtectedRoute><Profile /></ProtectedRoute>} />
+        <Route path="/admin" element={<ProtectedRoute><AdminDashboard /></ProtectedRoute>} />
         <Route path="/" element={<Navigate to="/dashboard" />} />
       </Routes>
     </BrowserRouter>
