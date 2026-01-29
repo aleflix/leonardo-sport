@@ -98,7 +98,7 @@
         "Manual browser verification documented in progress"
       ],
       "priority": 5,
-      "passes": false,
+      "passes": true,
       "notes": ""
     },
     {

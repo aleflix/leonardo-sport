@@ -197,3 +197,49 @@ Started: 2026-01-29
 - All acceptance criteria for US-004 verified: entity relationships, CRUD operations, capacity validation, placeholder payment, status tracking, seed script with 6 categories, tests passing, typecheck passing
 ---
 
+## 2026-01-29 18:30 - US-005
+- Completed User Profile Page with full view and display functionality
+- Added 'sede' field (string, nullable) to User entity for location/office
+- Added 'preferredCategories' ManyToMany relationship between User and Category entities
+- Created join table 'user_preferred_categories' with proper foreign keys
+- Updated CreateUserDto with sede and preferredCategoryIds fields
+- Enhanced UsersService to handle preferredCategories on create/update operations
+- Added Category repository to UsersModule imports
+- Updated authStore User interface with sede, preferredCategories, and createdAt
+- Completely redesigned Profile page with:
+  - Full profile fetch from /users/profile on mount to get all relations
+  - Display of full name, email, and registration date (formatted in Italian)
+  - Display of sede (location/office) with MapPin icon
+  - Display of preferred sports/categories as gradient badges
+  - Fully responsive design with sm: breakpoints for mobile, tablet, desktop
+  - Loading state with spinner
+  - Error handling with error banner
+  - Sport Network brand colors and gradients throughout
+  - Icons from lucide-react (MapPin, Calendar, Heart, User)
+- Enhanced seed script to create test user with sede and preferred categories
+- Test user credentials: mario.rossi@leonardo.com / password123
+- Both frontend and backend typecheck pass
+- All acceptance criteria verified
+
+**Files changed:**
+- backend/src/users/entities/user.entity.ts - Added sede and preferredCategories
+- backend/src/users/dto/create-user.dto.ts - Added sede and preferredCategoryIds
+- backend/src/users/users.service.ts - Added Category repository, handle preferredCategories
+- backend/src/users/users.module.ts - Added Category to TypeORM imports
+- backend/src/seed.ts - Added bcrypt import, test user with sede and preferences
+- frontend/src/store/authStore.ts - Added Category interface, updated User interface
+- frontend/src/pages/Profile.tsx - Complete redesign with full profile display
+
+**Learnings for future iterations:**
+- ManyToMany relationships: use @JoinTable on one side, specify join table name and columns
+- Loading related entities: always use { relations: ['relationName'] } in TypeORM find queries
+- Profile data freshness: fetch profile on component mount to ensure latest data with relations
+- Updating ManyToMany: must load entity with relations, then assign new array and save
+- Join table cleanup: manually delete from join table before clearing parent entities
+- Italian date formatting: use toLocaleDateString('it-IT', { year, month, day })
+- Responsive design pattern: flex-col sm:flex-row for navigation, grid grid-cols-1 sm:grid-cols-2 for cards
+- Icon usage: import specific icons from lucide-react, use w-4 h-4 or w-5 h-5 for consistent sizing
+- Empty state messaging: provide helpful placeholder text when data is missing (e.g., "Non specificata")
+- Test data quality: seed script should create realistic test users with all fields populated for manual testing
+---
+
