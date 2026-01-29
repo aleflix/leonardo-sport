@@ -45,13 +45,19 @@ frontend/src/
 
 ### Entity Relationships
 - User (1) -> (N) Booking
+- User (1) -> (N) SportChampionCandidacy (requests to become Sport Champion)
 - Event (1) -> (N) Booking
 - Category (1) -> (N) Event
+- Site (1) -> (N) Event
+- Site (1) -> (N) User (primary site)
 - Event (1) -> (N) EventUpdate (aggiornamenti/galleria)
 - Event (1) -> (N) EventPhoto (galleria fotografica)
+- Booking (1) -> (N) Guest (accompagnatori/ospiti esterni)
 - User has roles: 'user' | 'sport_champion' | 'admin'
+- User has types: 'dipendente' | 'somministrato' | 'personale_esterno' | 'tirocinante' | 'consulente' | 'accompagnatore'
 - Booking has status: 'pending' | 'confirmed' | 'cancelled'
 - Booking has paymentStatus: 'pending' | 'completed' | 'refunded'
+- SportChampionCandidacy has status: 'pending' | 'approved' | 'rejected'
 
 ## Development Commands
 
@@ -111,13 +117,19 @@ cd frontend && npm run build
    - Frontend needs `VITE_API_URL`, `VITE_STRIPE_PUBLIC_KEY`
 3. **TypeORM Sync**: Only use `synchronize: true` in development
 4. **Password Hashing**: Use bcrypt, never store plain passwords
-5. **Booking Validation**: Check event capacity before creating booking
+5. **Booking Validation**: Check event capacity before creating booking AND check user type eligibility
 6. **Payment Flow**: Create booking first, then process payment, update status on success
 7. **Refunds**: Automatic refunds via Stripe when booking/event cancelled
 8. **Roles**: Three roles - 'user' (default), 'sport_champion' (can edit specific events), 'admin' (full access)
-9. **Email Notifications**: All transactional emails must include calendar invite (.ics)
-10. **PWA**: Service worker caching strategy for offline support
-11. **Push Notifications**: Web Push only works on installed PWAs (especially iOS)
+9. **User Types**: Six types - dipendente, somministrato, personale_esterno, tirocinante, consulente, accompagnatore
+10. **Guests/Accompaniers**: External guests must be linked to a registered user (sponsor)
+11. **Email Notifications**: All transactional emails must include calendar invite (.ics) and be sent from sportnetwork_cc@leonardo.com
+12. **PWA**: Service worker caching strategy for offline support
+13. **Push Notifications**: Web Push only works on installed PWAs (especially iOS)
+14. **Multi-Site**: Events can be associated with multiple sites, users have a primary site
+15. **Terms Acceptance**: Users must accept Regolamento + Liberatoria + Privacy Policy on registration
+16. **Sport Champion Candidacy**: Users can self-apply to become Sport Champions, admin approves
+17. **Historical Data**: Migration must include past events WITH their photo galleries intact
 
 ## Testing
 
@@ -143,6 +155,44 @@ This project is based on the commercial offer "Leonardo - Sviluppo Community Spo
 
 **Timeline:** 8 weeks from kick-off (W1-W8)
 **Budget:** €7,000 development + €4,680/year hosting
+
+## Additional Requirements from Client Email (2026-01-29)
+
+**Geographic Expansion:**
+- Current sites: Cascina Costa, Vergiate, Sesto Calende (Varesotto)
+- Priority expansion: Brindisi, Frosinone, Anagni
+- Future consideration: Benevento, Tessera, Pisa
+
+**Sport Categories (from flyer):**
+- Trekking
+- Beach Volley
+- Padel
+- Calcetto
+- Running
+- Sci/Snowboard
+
+**User Types Extended:**
+Not only Leonardo Elicotteri employees, but also:
+- Somministrati (temporary workers)
+- Personale esterno (external staff)
+- Tirocinanti (interns)
+- Consulenti (consultants)
+- Accompagnatori/ospiti (external guests/accompaniers of registered users)
+
+**Sport Champion Self-Candidacy:**
+- Users can apply to become Sport Champions
+- Admin approval workflow required
+- Sport Champions manage event galleries and updates
+
+**Legal & Compliance:**
+- Regolamento Sport Network (terms of service)
+- Liberatoria (liability waiver)
+- Privacy Policy (GDPR)
+- Must be reviewed with Legal and HR teams
+- Mandatory acceptance on registration
+
+**Email:**
+- System email: sportnetwork_cc@leonardo.com
 
 ## Next Steps (User Stories Order)
 

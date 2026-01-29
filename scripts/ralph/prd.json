@@ -189,21 +189,23 @@
     },
     {
       "id": "US-016",
-      "title": "Event Gallery & Updates (Sport Champions)",
-      "description": "As a sport champion, I want to add photos and updates to events I manage.",
+      "title": "Sport Champion Self-Candidacy & Event Management",
+      "description": "As a user, I want to apply to become a Sport Champion to manage events and galleries.",
       "acceptanceCriteria": [
-        "Sport Champion role added to user roles",
-        "Gallery management interface for assigned events",
-        "Upload multiple photos with descriptions",
-        "Create text updates/announcements for events",
-        "Updates visible on event detail page",
+        "User can submit Sport Champion candidacy request from profile",
+        "Admin receives notification of candidacy requests",
+        "Admin can approve/reject Sport Champion candidacies",
+        "Approved Sport Champions get gallery management access",
+        "Sport Champions can upload multiple photos with descriptions",
+        "Sport Champions can create text updates/announcements for assigned events",
+        "Updates and photos visible on event detail page",
         "Photos displayed in gallery carousel",
         "Typecheck passes",
         "Manual browser verification documented in progress"
       ],
       "priority": 12,
       "passes": false,
-      "notes": "Sport Champions are editors who manage specific events"
+      "notes": "NEW: Users can self-apply to become Sport Champion (from email requirement)"
     },
     {
       "id": "US-017",
@@ -273,12 +275,14 @@
     },
     {
       "id": "US-021",
-      "title": "Data Migration from Legacy System",
-      "description": "As an admin, I need to import existing users and events from the current system.",
+      "title": "Data Migration from Legacy System (Including Historical Events)",
+      "description": "As an admin, I need to import existing users, events, and historical event galleries from the current system.",
       "acceptanceCriteria": [
         "Import script for users (CSV/Excel format)",
         "Import script for events and categories",
         "Import script for historical bookings",
+        "Import script for historical event galleries and photos",
+        "Preserve event dates and participant lists from past events",
         "Validation and error reporting during import",
         "Dry-run mode to preview imports",
         "Admin interface to trigger imports",
@@ -287,7 +291,7 @@
       ],
       "priority": 17,
       "passes": false,
-      "notes": "Deliverable: Piano migrazione dati e import validato (batch iniziale)"
+      "notes": "UPDATED: Must migrate historical events WITH galleries (from email requirement)"
     },
     {
       "id": "US-022",
@@ -357,6 +361,96 @@
       "priority": 21,
       "passes": false,
       "notes": "PWA approach chosen in commercial offer to reduce time-to-market"
+    },
+    {
+      "id": "US-026",
+      "title": "Multi-Site Support (Geographic Expansion)",
+      "description": "As the system, I need to support multiple Leonardo sites across Italy.",
+      "acceptanceCriteria": [
+        "Site entity with name and location (Cascina Costa, Vergiate, Sesto Calende, Brindisi, Frosinone, Anagni)",
+        "Events associated with one or more sites",
+        "Users can select their primary site in profile",
+        "Filter events by site on home page",
+        "Admin can create/manage sites",
+        "Site-specific event visibility rules",
+        "Support for future sites (Benevento, Tessera, Pisa)",
+        "Typecheck passes",
+        "Manual browser verification documented in progress"
+      ],
+      "priority": 22,
+      "passes": false,
+      "notes": "Email requirement: Expand from Varesotto to Brindisi, Frosinone/Anagni, possibly more"
+    },
+    {
+      "id": "US-027",
+      "title": "External Participants & Guest Management",
+      "description": "As a system, I need to support various user types beyond Leonardo Elicotteri employees.",
+      "acceptanceCriteria": [
+        "User type field: dipendente, somministrato, personale_esterno, tirocinante, consulente, accompagnatore",
+        "Users can add guests/accompaniers to their bookings",
+        "Guest registration requires sponsor (the registered user)",
+        "Guest bookings linked to sponsor user",
+        "Admin can view user type distribution in reports",
+        "Email notifications sent to both user and guest",
+        "Terms acceptance required for all user types",
+        "Typecheck passes",
+        "Manual browser verification documented in progress"
+      ],
+      "priority": 23,
+      "passes": false,
+      "notes": "Email requirement: Allow somministrati, external staff, interns, consultants, and external guests/accompaniers"
+    },
+    {
+      "id": "US-028",
+      "title": "Terms, Privacy Policy & Waiver Acceptance",
+      "description": "As Leonardo, I need users to accept terms, privacy policy, and liability waiver.",
+      "acceptanceCriteria": [
+        "Terms of Service page (Regolamento Sport Network)",
+        "Privacy Policy page (GDPR compliant)",
+        "Liability Waiver (Liberatoria)",
+        "Mandatory acceptance on first registration",
+        "Checkbox acceptance with timestamp tracking",
+        "Users must re-accept when terms are updated",
+        "Admin can update terms/privacy/waiver documents",
+        "Download PDF of accepted terms",
+        "Legal and HR review checkpoints documented",
+        "Typecheck passes"
+      ],
+      "priority": 24,
+      "passes": false,
+      "notes": "Email requirement: Verify regolamento and liberatoria with Legal and HR"
+    },
+    {
+      "id": "US-029",
+      "title": "Initial Sport Categories Seeding",
+      "description": "As an admin, I need the system pre-populated with Leonardo Sport Network categories.",
+      "acceptanceCriteria": [
+        "Seed script creates initial categories from flyer: Trekking, Beach Volley, Padel, Calcetto, Running, Sci/Snowboard",
+        "Each category has icon/image",
+        "Categories visible on event creation",
+        "Categories used for event filtering",
+        "Admin can add more categories later"
+      ],
+      "priority": 25,
+      "passes": false,
+      "notes": "Categories from FLYER SPORTNETWORK_2025_PRINT.pdf"
+    },
+    {
+      "id": "US-030",
+      "title": "System Email Configuration (sportnetwork_cc@leonardo.com)",
+      "description": "As Leonardo IT, I need to configure the official Sport Network email for system communications.",
+      "acceptanceCriteria": [
+        "System sends transactional emails from sportnetwork_cc@leonardo.com",
+        "SMTP configuration for Leonardo email server",
+        "Email template branding with Leonardo logo",
+        "Reply-to configured to Sport Network email",
+        "Email queue for reliable delivery",
+        "Admin can test email configuration",
+        "All tests pass"
+      ],
+      "priority": 26,
+      "passes": false,
+      "notes": "Email requirement: Setup sportnetwork_cc@leonardo.com as system email"
     }
   ]
 }

@@ -6,14 +6,20 @@ Started: 2026-01-29
 - Frontend uses React with Vite, TailwindCSS for styling
 - Authentication implemented with JWT tokens via Passport
 - API endpoints follow REST conventions under respective module controllers
-- Entity relationships: User -> Booking -> Event -> Category
-- New entities needed: EventUpdate, EventPhoto (for Sport Champions)
+- Entity relationships: User -> Booking -> Event -> Category -> Site
+- New entities needed: EventUpdate, EventPhoto, Site, SportChampionCandidacy, Guest
 - Stripe integration prepared but using placeholder logic for payments
 - Three user roles: 'user', 'sport_champion', 'admin'
-- Email system must support transactional emails + .ics calendar invites
+- Six user types: dipendente, somministrato, personale_esterno, tirocinante, consulente, accompagnatore
+- Email system must support transactional emails + .ics calendar invites from sportnetwork_cc@leonardo.com
 - PWA approach chosen for mobile experience (no native app stores)
 - Web Push notifications only work on installed PWAs
 - Automatic refunds required when bookings/events are cancelled
+- Multi-site support: Cascina Costa, Vergiate, Sesto Calende, Brindisi, Frosinone, Anagni (+ future)
+- Users can self-apply to become Sport Champions (admin approval)
+- External guests/accompaniers linked to registered users
+- Terms + Liberatoria + Privacy acceptance required on registration
+- Historical event migration must include photo galleries
 
 ---
 
