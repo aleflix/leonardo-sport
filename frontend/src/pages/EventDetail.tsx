@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import api from '../api/axios';
 import { useAuthStore } from '../store/authStore';
+import { PaymentForm } from '../components/PaymentForm';
 
 interface Event {
   id: string;
@@ -28,6 +29,8 @@ export const EventDetail = () => {
   const [bookingError, setBookingError] = useState('');
   const [booking, setBooking] = useState(false);
   const [showConfirmation, setShowConfirmation] = useState(false);
+  const [showPayment, setShowPayment] = useState(false);
+  const [currentBookingId, setCurrentBookingId] = useState<string | null>(null);
   const navigate = useNavigate();
   const { logout } = useAuthStore();
 
@@ -68,20 +71,33 @@ export const EventDetail = () => {
       setBooking(true);
       setBookingError('');
 
-      // Create booking
-      await api.post('/bookings', {
+      // Create booking with pending payment
+      const { data: newBooking } = await api.post('/bookings', {
         eventId: event.id,
         amount: event.price,
         paymentStatus: 'pending',
       });
 
-      // Navigate to bookings page
-      navigate('/bookings');
+      // Store booking ID and show payment form
+      setCurrentBookingId(newBooking.id);
+      setShowConfirmation(false);
+      setShowPayment(true);
     } catch (err: any) {
       setBookingError(err.response?.data?.message || 'Impossibile completare la prenotazione');
     } finally {
       setBooking(false);
     }
+  };
+
+  const handlePaymentSuccess = () => {
+    // Navigate to bookings page after successful payment
+    navigate('/bookings');
+  };
+
+  const handlePaymentError = (error: string) => {
+    setBookingError(error);
+    setShowPayment(false);
+    setShowConfirmation(true);
   };
 
   if (loading) {
@@ -259,11 +275,11 @@ export const EventDetail = () => {
             </div>
 
             {/* Booking Confirmation */}
-            {showConfirmation && !booking && (
+            {showConfirmation && !booking && !showPayment && (
               <div className="bg-blue-50 border-2 border-blue-200 rounded-lg p-6 mb-6">
                 <h3 className="font-bold text-blue-900 text-lg mb-3">Conferma Iscrizione</h3>
                 <p className="text-blue-700 mb-4">
-                  Confermi di volerti iscrivere a questo evento?
+                  Confermi di volerti iscrivere a questo evento? Procederai al pagamento.
                 </p>
                 <div className="space-y-2 mb-4 text-sm text-blue-800">
                   <p><strong>Evento:</strong> {event.title}</p>
@@ -288,7 +304,7 @@ export const EventDetail = () => {
                     disabled={booking}
                     className="flex-1 bg-sport-gradient text-white py-3 rounded-lg font-semibold hover:opacity-90 transition-opacity disabled:opacity-50"
                   >
-                    {booking ? 'Elaborazione...' : 'Conferma Iscrizione'}
+                    {booking ? 'Elaborazione...' : 'Procedi al Pagamento'}
                   </button>
                   <button
                     onClick={() => setShowConfirmation(false)}
@@ -301,8 +317,41 @@ export const EventDetail = () => {
               </div>
             )}
 
+            {/* Payment Form */}
+            {showPayment && currentBookingId && (
+              <div className="bg-white border-2 border-gray-200 rounded-lg p-6 mb-6">
+                <div className="mb-6">
+                  <h3 className="font-bold text-gray-900 text-xl mb-2">Pagamento</h3>
+                  <p className="text-gray-600">Completa il pagamento per confermare la tua iscrizione</p>
+                </div>
+
+                {bookingError && (
+                  <div className="bg-red-100 border border-red-300 text-red-700 px-4 py-3 rounded mb-4">
+                    {bookingError}
+                  </div>
+                )}
+
+                <PaymentForm
+                  bookingId={currentBookingId}
+                  amount={event.price}
+                  onSuccess={handlePaymentSuccess}
+                  onError={handlePaymentError}
+                />
+
+                <button
+                  onClick={() => {
+                    setShowPayment(false);
+                    setCurrentBookingId(null);
+                  }}
+                  className="w-full mt-4 text-gray-600 hover:text-gray-800 transition-colors"
+                >
+                  Annulla pagamento
+                </button>
+              </div>
+            )}
+
             {/* Registration Button */}
-            {!showConfirmation && (
+            {!showConfirmation && !showPayment && (
               <button
                 onClick={handleRegister}
                 disabled={isFullyBooked || isPastEvent}

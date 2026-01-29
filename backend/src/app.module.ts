@@ -6,6 +6,7 @@ import { UsersModule } from './users/users.module';
 import { EventsModule } from './events/events.module';
 import { BookingsModule } from './bookings/bookings.module';
 import { CategoriesModule } from './categories/categories.module';
+import { PaymentsModule } from './payments/payments.module';
 import { User } from './users/entities/user.entity';
 import { Event } from './events/entities/event.entity';
 import { Booking } from './bookings/entities/booking.entity';
@@ -25,6 +26,7 @@ import { Category } from './categories/entities/category.entity';
     EventsModule,
     BookingsModule,
     CategoriesModule,
+    PaymentsModule,
   ],
-}) 
+})
 export class AppModule {}
