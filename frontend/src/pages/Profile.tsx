@@ -61,7 +61,7 @@ export const Profile = () => {
             <img
               src="/logo.png"
               alt="Sport Network"
-              className="h-12 sm:h-14 w-auto cursor-pointer object-contain"
+              className="h-12 sm:h-14 w-auto cursor-pointer object-contain brightness-0 invert"
               onClick={() => navigate('/dashboard')}
             />
             <div className="flex flex-wrap items-center justify-center gap-3 sm:gap-6">
