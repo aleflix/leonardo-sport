@@ -1,0 +1,207 @@
+{
+  "project": "Leonardo Sport Community Platform",
+  "branchName": "ralph/iteration-5-profile-bookings",
+  "description": "Sport community platform for Leonardo employees - Iteration 5: User Profile & Bookings UI",
+  "userStories": [
+    {
+      "id": "US-005",
+      "title": "User Profile Page - View and Display",
+      "description": "As a user, I want to view my profile information including personal data and sport preferences.",
+      "acceptanceCriteria": [
+        "Profile page displays user's full name, email, and registration date",
+        "Shows user's preferred sports/categories",
+        "Shows user's sede (location/office)",
+        "Page is responsive and matches app design",
+        "Typecheck passes",
+        "Manual browser verification documented in progress"
+      ],
+      "priority": 1,
+      "passes": false,
+      "notes": ""
+    },
+    {
+      "id": "US-006",
+      "title": "User Profile - Edit Functionality",
+      "description": "As a user, I want to edit my profile information to keep it up to date.",
+      "acceptanceCriteria": [
+        "Edit mode toggle on profile page",
+        "Form validation for required fields",
+        "Update API endpoint working with authentication",
+        "Success/error messages displayed to user",
+        "Changes persist after page reload",
+        "Typecheck passes",
+        "Manual browser verification documented in progress"
+      ],
+      "priority": 2,
+      "passes": false,
+      "notes": ""
+    },
+    {
+      "id": "US-007",
+      "title": "My Bookings List View",
+      "description": "As a user, I want to see all my event bookings in one place.",
+      "acceptanceCriteria": [
+        "Bookings page lists all user's bookings (past and upcoming)",
+        "Each booking shows event name, date, status, payment status",
+        "Bookings sorted by event date (upcoming first)",
+        "Empty state shown when user has no bookings",
+        "Typecheck passes",
+        "Manual browser verification documented in progress"
+      ],
+      "priority": 3,
+      "passes": false,
+      "notes": ""
+    },
+    {
+      "id": "US-008",
+      "title": "Booking Details and Cancellation",
+      "description": "As a user, I want to view booking details and cancel if needed.",
+      "acceptanceCriteria": [
+        "Click on booking opens detail modal/page",
+        "Shows full event details, booking status, payment info",
+        "Cancel button available for upcoming bookings",
+        "Confirmation dialog before cancellation",
+        "Cancellation updates booking status via API",
+        "Typecheck passes",
+        "Manual browser verification documented in progress"
+      ],
+      "priority": 4,
+      "passes": false,
+      "notes": ""
+    },
+    {
+      "id": "US-009",
+      "title": "Event Registration Flow - Step 1: Event Selection",
+      "description": "As a user, I want to browse and select events to register for.",
+      "acceptanceCriteria": [
+        "Events list page shows all available events",
+        "Each event card shows image, title, date, available spots, price",
+        "Filter by category/sport type",
+        "Search by event name",
+        "Click event opens detail page",
+        "Typecheck passes",
+        "Manual browser verification documented in progress"
+      ],
+      "priority": 5,
+      "passes": false,
+      "notes": ""
+    },
+    {
+      "id": "US-010",
+      "title": "Event Registration Flow - Step 2: Booking Form",
+      "description": "As a user, I want to complete the booking form for an event.",
+      "acceptanceCriteria": [
+        "Event detail page has 'Register' button",
+        "Registration form shows event summary and total cost",
+        "User confirms participation",
+        "Form validation prevents duplicate bookings",
+        "Shows error if event is full",
+        "Typecheck passes",
+        "Manual browser verification documented in progress"
+      ],
+      "priority": 6,
+      "passes": false,
+      "notes": ""
+    },
+    {
+      "id": "US-011",
+      "title": "Stripe Payment Integration - Frontend",
+      "description": "As a user, I want to pay for event registration using Stripe (Apple Pay, Google Pay, Card).",
+      "acceptanceCriteria": [
+        "Stripe Elements integrated into payment form",
+        "Supports Apple Pay and Google Pay when available",
+        "Card payment form with validation",
+        "Loading state during payment processing",
+        "Success/error handling with user-friendly messages",
+        "Typecheck passes",
+        "Manual browser verification documented in progress"
+      ],
+      "priority": 7,
+      "passes": false,
+      "notes": "Requires STRIPE_PUBLIC_KEY environment variable"
+    },
+    {
+      "id": "US-012",
+      "title": "Stripe Payment Integration - Backend",
+      "description": "As a system, I need to process payments securely through Stripe.",
+      "acceptanceCriteria": [
+        "Create Stripe PaymentIntent endpoint",
+        "Verify payment confirmation webhook",
+        "Update booking status after successful payment",
+        "Handle payment failures gracefully",
+        "Store payment reference in booking entity",
+        "All tests pass",
+        "Typecheck passes"
+      ],
+      "priority": 8,
+      "passes": false,
+      "notes": "Requires STRIPE_SECRET_KEY environment variable"
+    },
+    {
+      "id": "US-013",
+      "title": "Admin Dashboard - Basic Layout",
+      "description": "As an admin, I want to access a dashboard to manage the platform.",
+      "acceptanceCriteria": [
+        "Admin route protected by role-based auth guard",
+        "Dashboard shows summary stats (total users, events, bookings)",
+        "Navigation menu for users, events, categories sections",
+        "Responsive layout",
+        "Typecheck passes",
+        "Manual browser verification documented in progress"
+      ],
+      "priority": 9,
+      "passes": false,
+      "notes": ""
+    },
+    {
+      "id": "US-014",
+      "title": "Admin - Manage Users",
+      "description": "As an admin, I want to view and manage user accounts.",
+      "acceptanceCriteria": [
+        "Users list with search and filter",
+        "View user details including bookings",
+        "Activate/deactivate user accounts",
+        "Assign roles (user, sport_champion, admin)",
+        "Reset user password",
+        "Typecheck passes",
+        "Manual browser verification documented in progress"
+      ],
+      "priority": 10,
+      "passes": false,
+      "notes": ""
+    },
+    {
+      "id": "US-015",
+      "title": "Admin - Manage Events",
+      "description": "As an admin, I want to create and manage events.",
+      "acceptanceCriteria": [
+        "Events list with search and status filters",
+        "Create new event form with all required fields",
+        "Edit existing events",
+        "Close/cancel events",
+        "View event participants list",
+        "Typecheck passes",
+        "Manual browser verification documented in progress"
+      ],
+      "priority": 11,
+      "passes": false,
+      "notes": ""
+    },
+    {
+      "id": "US-016",
+      "title": "PWA Configuration",
+      "description": "As a user, I want to install the app on my mobile device for app-like experience.",
+      "acceptanceCriteria": [
+        "Web app manifest configured with icons and metadata",
+        "Service worker for offline support",
+        "Install prompt appears on mobile devices",
+        "App loads offline with cached data",
+        "Push notification infrastructure ready",
+        "Lighthouse PWA score > 90"
+      ],
+      "priority": 12,
+      "passes": false,
+      "notes": ""
+    }
+  ]
+}

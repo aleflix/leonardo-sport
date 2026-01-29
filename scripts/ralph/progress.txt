@@ -1,0 +1,26 @@
+# Ralph Progress Log
+Started: 2026-01-29
+
+## Codebase Patterns
+- Backend uses NestJS with TypeORM for database operations
+- Frontend uses React with Vite, TailwindCSS for styling
+- Authentication implemented with JWT tokens via Passport
+- API endpoints follow REST conventions under respective module controllers
+- Entity relationships: User -> Booking -> Event -> Category
+- Stripe integration prepared but using placeholder logic for payments
+
+---
+
+## Previous Iterations Summary (Manual Iterations 1-4)
+
+### Iteration 1-3: Initial Setup
+- Set up NestJS backend with auth, users, events, categories modules
+- Set up React frontend with basic routing
+- Implemented authentication flow with JWT
+
+### Iteration 4: Booking System
+- Implemented Placeholder Booking Logic (simulated payments)
+- Seeded initial events
+- Created bookings module with entity and service
+
+---
