@@ -34,7 +34,7 @@ export const Login = () => {
           <img
             src="/logo.png"
             alt="Sport Network Logo"
-            className="h-24 w-auto mx-auto mb-2 object-contain"
+            className="h-24 w-auto mx-auto mb-0 object-contain"
           />
           <p className="text-gray-600 text-lg">Leonardo Sport Community</p>
         </div>
