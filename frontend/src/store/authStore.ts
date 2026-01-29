@@ -1,11 +1,20 @@
 import { create } from 'zustand';
 
+interface Category {
+  id: number;
+  name: string;
+  description?: string;
+}
+
 interface User {
   id: string;
   email: string;
   firstName?: string;
   lastName?: string;
   role: string;
+  sede?: string;
+  preferredCategories?: Category[];
+  createdAt?: string;
 }
 
 interface AuthState {

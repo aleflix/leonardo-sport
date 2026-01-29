@@ -3,6 +3,7 @@ import { Category } from './categories/entities/category.entity';
 import { Event } from './events/entities/event.entity';
 import { User } from './users/entities/user.entity';
 import { Booking } from './bookings/entities/booking.entity';
+import * as bcrypt from 'bcrypt';
 
 const AppDataSource = new DataSource({
   type: 'sqlite',
@@ -109,11 +110,14 @@ async function seed() {
     const categoryRepository = AppDataSource.getRepository(Category);
     const eventRepository = AppDataSource.getRepository(Event);
     const bookingRepository = AppDataSource.getRepository(Booking);
+    const userRepository = AppDataSource.getRepository(User);
 
     // Clear existing data in correct order (respecting foreign keys)
     await bookingRepository.clear();
     await eventRepository.clear();
     await categoryRepository.clear();
+    await userRepository.query('DELETE FROM user_preferred_categories');
+    await userRepository.clear();
     console.log('✓ Cleared existing data');
 
     // Seed categories
@@ -124,6 +128,24 @@ async function seed() {
       createdCategories[savedCategory.name] = savedCategory;
       console.log(`✓ Created category: ${savedCategory.name}`);
     }
+
+    // Seed test user with preferred categories and sede
+    const hashedPassword = await bcrypt.hash('password123', 10);
+    const testUser = userRepository.create({
+      email: 'mario.rossi@leonardo.com',
+      password: hashedPassword,
+      firstName: 'Mario',
+      lastName: 'Rossi',
+      role: 'user',
+      sede: 'Cascina Costa',
+      preferredCategories: [
+        createdCategories['Running'],
+        createdCategories['Padel'],
+        createdCategories['Trekking'],
+      ],
+    });
+    await userRepository.save(testUser);
+    console.log('✓ Created test user: mario.rossi@leonardo.com (password: password123)');
 
     // Seed sample events
     for (const eventData of sampleEvents) {
@@ -146,6 +168,7 @@ async function seed() {
 
     console.log('\n🎉 Seeding completed successfully!');
     console.log(`\nCreated:`);
+    console.log(`  - 1 test user (mario.rossi@leonardo.com / password123)`);
     console.log(`  - ${categories.length} categories`);
     console.log(`  - ${sampleEvents.length} sample events`);
 
