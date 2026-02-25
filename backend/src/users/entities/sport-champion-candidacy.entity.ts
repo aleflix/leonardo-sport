@@ -1,5 +1,6 @@
 import { Entity, PrimaryGeneratedColumn, Column, CreateDateColumn, ManyToOne, JoinColumn } from 'typeorm';
 import { User } from './user.entity';
+import { Category } from '../../categories/entities/category.entity';
 
 @Entity('sport_champion_candidacies')
 export class SportChampionCandidacy {
@@ -9,6 +10,10 @@ export class SportChampionCandidacy {
   @ManyToOne(() => User)
   @JoinColumn({ name: 'user_id' })
   user: User;
+
+  @ManyToOne(() => Category)
+  @JoinColumn({ name: 'category_id' })
+  category: Category;
 
   @Column({ type: 'text' })
   motivation: string;

@@ -1,6 +1,12 @@
-import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useState, useEffect } from 'react';
+import { useNavigate, Link } from 'react-router-dom';
 import api from '../api/axios';
+import { BackButton } from '../components/BackButton';
+
+interface Site {
+  id: number;
+  name: string;
+}
 
 export const Register = () => {
   const [formData, setFormData] = useState({
@@ -8,14 +14,35 @@ export const Register = () => {
     password: '',
     firstName: '',
     lastName: '',
+    employeeId: '',
+    siteIds: [] as number[],
   });
+  const [sites, setSites] = useState<Site[]>([]);
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
   const navigate = useNavigate();
 
+  useEffect(() => {
+    const fetchSites = async () => {
+      try {
+        const { data } = await api.get('/sites');
+        setSites(data);
+      } catch (err) {
+        console.error('Errore nel caricamento dei siti');
+      }
+    };
+    fetchSites();
+  }, []);
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError('');
+    
+    if (formData.siteIds.length === 0) {
+      setError('Seleziona almeno un sito di appartenenza');
+      return;
+    }
+
     setLoading(true);
 
     try {
@@ -32,8 +59,19 @@ export const Register = () => {
     setFormData({ ...formData, [e.target.name]: e.target.value });
   };
 
+  const handleSiteChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
+    const siteId = parseInt(e.target.value);
+    setFormData(prev => ({
+      ...prev,
+      siteIds: siteId ? [siteId] : []
+    }));
+  };
+
   return (
-    <div className="min-h-screen bg-gradient-to-br from-sport-navy via-sport-teal to-sport-lime flex items-center justify-center p-4">
+    <div className="min-h-screen bg-gradient-to-br from-sport-navy via-sport-teal to-sport-lime flex items-center justify-center p-4 relative">
+      <div className="absolute top-8 left-8">
+        <BackButton to="/" label="Torna alla home" variant="white" />
+      </div>
       <div className="bg-white rounded-2xl shadow-2xl p-8 w-full max-w-md">
         <div className="text-center mb-8">
           <img
@@ -54,7 +92,7 @@ export const Register = () => {
           <div className="grid grid-cols-2 gap-4">
             <div>
               <label htmlFor="firstName" className="block text-sm font-medium text-sport-navy mb-2">
-                Nome
+                Nome *
               </label>
               <input
                 id="firstName"
@@ -69,7 +107,7 @@ export const Register = () => {
 
             <div>
               <label htmlFor="lastName" className="block text-sm font-medium text-sport-navy mb-2">
-                Cognome
+                Cognome *
               </label>
               <input
                 id="lastName"
@@ -85,7 +123,7 @@ export const Register = () => {
 
           <div>
             <label htmlFor="email" className="block text-sm font-medium text-sport-navy mb-2">
-              Email
+              Email *
             </label>
             <input
               id="email"
@@ -100,8 +138,44 @@ export const Register = () => {
           </div>
 
           <div>
+            <label htmlFor="employeeId" className="block text-sm font-medium text-sport-navy mb-2">
+              Numero di matricola badge Leonardo *
+            </label>
+            <input
+              id="employeeId"
+              name="employeeId"
+              type="text"
+              value={formData.employeeId}
+              onChange={handleChange}
+              className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-sport-teal focus:border-transparent"
+              placeholder="Inserisci la tua matricola"
+              required
+            />
+          </div>
+
+          <div className="mb-4">
+            <label className="block text-sm font-medium text-sport-navy mb-2">
+              Sito Leonardo di appartenenza *
+            </label>
+            <select
+              value={formData.siteIds[0] || ''}
+              onChange={handleSiteChange}
+              className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-sport-teal focus:border-transparent appearance-none bg-[url('data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20fill%3D%22none%22%20viewBox%3D%220%200%2024%2024%22%20stroke%3D%22%236B7280%22%3E%3Cpath%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20stroke-width%3D%222%22%20d%3D%22m19%209-7%207-7-7%22%2F%3E%3C%2Fsvg%3E')] bg-[length:1.25rem_1.25rem] bg-no-repeat bg-[right_10px_center]"
+              required
+            >
+              <option value="">Seleziona il tuo sito...</option>
+              {sites.map((site) => (
+                <option key={site.id} value={site.id}>
+                  {site.name}
+                </option>
+              ))}
+            </select>
+            <p className="text-[10px] text-gray-500 mt-1">Seleziona il sito in cui operi prevalentemente.</p>
+          </div>
+
+          <div>
             <label htmlFor="password" className="block text-sm font-medium text-sport-navy mb-2">
-              Password
+              Password *
             </label>
             <input
               id="password"

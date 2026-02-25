@@ -1,4 +1,4 @@
-import { Controller, Get, Post, Body, Patch, Param, Delete, UseGuards, Request } from '@nestjs/common';
+import { Controller, Get, Post, Body, Patch, Param, Delete, UseGuards, Request, ForbiddenException } from '@nestjs/common';
 import { UsersService } from './users.service';
 import { CreateUserDto } from './dto/create-user.dto';
 import { UpdateUserDto } from './dto/update-user.dto';
@@ -12,6 +12,13 @@ import { Roles } from '../auth/roles.decorator';
 export class UsersController {
   constructor(private readonly usersService: UsersService) {}
 
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles('admin')
+  @Get(':id/with-bookings')
+  findOneWithBookings(@Param('id') id: string) {
+    return this.usersService.findWithBookings(id);
+  }
+
   @Post()
   create(@Body() createUserDto: CreateUserDto) {
     return this.usersService.create(createUserDto);
@@ -23,17 +30,31 @@ export class UsersController {
     return this.usersService.findOne(req.user.userId);
   }
 
-  @UseGuards(JwtAuthGuard)
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles('admin')
   @Get()
   findAll() {
     return this.usersService.findAll();
   }
 
+  @UseGuards(JwtAuthGuard)
+  @Get('candidacy/my')
+  getMyCandidacy(@Request() req: any) {
+    return this.usersService.getUserCandidacy(req.user.userId);
+  }
+
   @UseGuards(JwtAuthGuard, RolesGuard)
   @Roles('admin')
-  @Get(':id/with-bookings')
-  findOneWithBookings(@Param('id') id: string) {
-    return this.usersService.findWithBookings(id);
+  @Get('candidacy/all')
+  getAllCandidacies() {
+    return this.usersService.getAllCandidacies();
+  }
+
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles('admin')
+  @Get('candidacy/:id')
+  getCandidacy(@Param('id') id: string) {
+    return this.usersService.getCandidacy(id);
   }
 
   @UseGuards(JwtAuthGuard)
@@ -42,10 +63,15 @@ export class UsersController {
     return this.usersService.findOne(id);
   }
 
-  @UseGuards(JwtAuthGuard)
-  @Patch(':id')
-  update(@Param('id') id: string, @Body() updateUserDto: UpdateUserDto) {
-    return this.usersService.update(id, updateUserDto);
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles('admin')
+  @Post('candidacy/:id/review')
+  reviewCandidacy(
+    @Param('id') id: string,
+    @Body() reviewCandidacyDto: ReviewCandidacyDto,
+    @Request() req: any,
+  ) {
+    return this.usersService.reviewCandidacy(id, reviewCandidacyDto, req.user.userId);
   }
 
   @UseGuards(JwtAuthGuard, RolesGuard)
@@ -76,7 +102,6 @@ export class UsersController {
     return this.usersService.remove(id);
   }
 
-  // Sport Champion Candidacy endpoints
   @UseGuards(JwtAuthGuard)
   @Post('candidacy/submit')
   submitCandidacy(@Request() req: any, @Body() createCandidacyDto: CreateCandidacyDto) {
@@ -84,33 +109,36 @@ export class UsersController {
   }
 
   @UseGuards(JwtAuthGuard)
-  @Get('candidacy/my')
-  getMyCandidacy(@Request() req: any) {
-    return this.usersService.getUserCandidacy(req.user.userId);
-  }
-
-  @UseGuards(JwtAuthGuard, RolesGuard)
-  @Roles('admin')
-  @Get('candidacy/all')
-  getAllCandidacies() {
-    return this.usersService.getAllCandidacies();
-  }
-
-  @UseGuards(JwtAuthGuard, RolesGuard)
-  @Roles('admin')
-  @Get('candidacy/:id')
-  getCandidacy(@Param('id') id: string) {
-    return this.usersService.getCandidacy(id);
-  }
-
-  @UseGuards(JwtAuthGuard, RolesGuard)
-  @Roles('admin')
-  @Post('candidacy/:id/review')
-  reviewCandidacy(
+  @Patch(':id')
+  update(
     @Param('id') id: string,
-    @Body() reviewCandidacyDto: ReviewCandidacyDto,
+    @Body() updateUserDto: UpdateUserDto,
     @Request() req: any,
   ) {
-    return this.usersService.reviewCandidacy(id, reviewCandidacyDto, req.user.userId);
+    // Basic security: only admin or the user themselves can update
+    if (req.user.role !== 'admin' && req.user.userId !== id) {
+      throw new ForbiddenException('Non hai i permessi per modificare questo profilo');
+    }
+    return this.usersService.update(id, updateUserDto);
+  }
+
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles('admin')
+  @Post(':id/managed-categories/:categoryId')
+  addManagedCategory(
+    @Param('id') id: string,
+    @Param('categoryId') categoryId: string,
+  ) {
+    return this.usersService.addManagedCategory(id, +categoryId);
+  }
+
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles('admin')
+  @Delete(':id/managed-categories/:categoryId')
+  removeManagedCategory(
+    @Param('id') id: string,
+    @Param('categoryId') categoryId: string,
+  ) {
+    return this.usersService.removeManagedCategory(id, +categoryId);
   }
 }

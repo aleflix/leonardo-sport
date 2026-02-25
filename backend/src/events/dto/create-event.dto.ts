@@ -1,4 +1,4 @@
-import { IsString, IsDateString, IsNumber, IsOptional, IsUrl, Min } from 'class-validator';
+import { IsString, IsDateString, IsNumber, IsOptional, IsUrl, Min, IsArray } from 'class-validator';
 
 export class CreateEventDto {
   @IsString()
@@ -14,13 +14,27 @@ export class CreateEventDto {
   @IsString()
   location: string;
 
+  @IsArray()
+  @IsNumber({}, { each: true })
+  @IsOptional()
+  siteIds?: number[];
+
   @IsNumber()
   @Min(0)
   price: number;
 
   @IsNumber()
+  @Min(0)
+  guestPrice: number;
+
+  @IsNumber()
   @Min(1)
   maxParticipants: number;
+
+  @IsNumber()
+  @Min(0)
+  @IsOptional()
+  cancellationDeadlineDays?: number;
 
   @IsString()
   @IsOptional()
@@ -29,6 +43,17 @@ export class CreateEventDto {
   @IsUrl()
   @IsOptional()
   imageUrl?: string;
+
+  @IsArray()
+  @IsOptional()
+  customFields?: {
+    id: string;
+    label: string;
+    type: 'text' | 'select' | 'number' | 'date';
+    options?: string[];
+    required: boolean;
+    guideUrl?: string;
+  }[];
 
   @IsNumber()
   categoryId: number;

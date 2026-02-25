@@ -5,7 +5,12 @@ import { ValidationPipe } from '@nestjs/common';
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
   app.enableCors(); // Abilitiamo CORS per il frontend
-  app.useGlobalPipes(new ValidationPipe());
-  await app.listen(3000);
+  app.useGlobalPipes(new ValidationPipe({
+    transform: true,
+    whitelist: true,
+  }));
+  const port = process.env.PORT || 3000;
+  await app.listen(port);
+  console.log(`Backend in ascolto sulla porta: ${port}`);
 }
 bootstrap();

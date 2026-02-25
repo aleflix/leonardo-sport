@@ -1,20 +1,26 @@
-import { IsEmail, IsString, MinLength, IsOptional, IsArray, IsNumber } from 'class-validator';
+import { IsEmail, IsString, MinLength, IsOptional, IsArray, IsNumber, IsNotEmpty } from 'class-validator';
 
 export class CreateUserDto {
-  @IsEmail({}, { message: 'Please provide a valid email address' })
+  @IsEmail({}, { message: 'Inserisci un indirizzo email valido' })
+  @IsNotEmpty({ message: 'L\'email è obbligatoria' })
   email: string;
 
   @IsString()
-  @MinLength(6, { message: 'Password must be at least 6 characters long' })
+  @IsNotEmpty({ message: 'La password è obbligatoria' })
+  @MinLength(6, { message: 'La password deve contenere almeno 6 caratteri' })
   password: string;
 
   @IsString()
-  @IsOptional()
-  firstName?: string;
+  @IsNotEmpty({ message: 'Il nome è obbligatorio' })
+  firstName: string;
 
   @IsString()
-  @IsOptional()
-  lastName?: string;
+  @IsNotEmpty({ message: 'Il cognome è obbligatorio' })
+  lastName: string;
+
+  @IsString()
+  @IsNotEmpty({ message: 'La matricola è obbligatoria' })
+  employeeId: string;
 
   @IsString()
   @IsOptional()
@@ -26,6 +32,16 @@ export class CreateUserDto {
 
   @IsArray()
   @IsNumber({}, { each: true })
+  @IsNotEmpty({ message: 'Seleziona almeno un sito di appartenenza' })
+  siteIds: number[];
+
+  @IsArray()
+  @IsNumber({}, { each: true })
   @IsOptional()
   preferredCategoryIds?: number[];
+
+  @IsArray()
+  @IsNumber({}, { each: true })
+  @IsOptional()
+  managedCategoryIds?: number[];
 }

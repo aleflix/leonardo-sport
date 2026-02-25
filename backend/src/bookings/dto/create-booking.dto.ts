@@ -15,4 +15,15 @@ export class CreateBookingDto {
   @IsString()
   @IsOptional()
   stripePaymentIntentId?: string;
+
+  @IsString()
+  @IsOptional()
+  guestFirstName?: string;
+
+  @IsString()
+  @IsOptional()
+  guestLastName?: string;
+
+  @IsOptional()
+  customFieldAnswers?: Record<string, any>;
 }

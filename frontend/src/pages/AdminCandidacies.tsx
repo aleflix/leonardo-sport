@@ -2,7 +2,8 @@ import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuthStore } from '../store/authStore';
 import axios from '../api/axios';
-import { Award, Check, X, ChevronLeft } from 'lucide-react';
+import { Check, X } from 'lucide-react';
+import { Header } from '../components/Header';
 
 interface User {
   id: string;
@@ -14,6 +15,10 @@ interface User {
 interface Candidacy {
   id: string;
   user: User;
+  category: {
+    id: number;
+    name: string;
+  };
   motivation: string;
   status: 'pending' | 'approved' | 'rejected';
   adminNotes?: string | null;
@@ -23,7 +28,7 @@ interface Candidacy {
 }
 
 export const AdminCandidacies = () => {
-  const { user, logout } = useAuthStore();
+  const { user } = useAuthStore();
   const navigate = useNavigate();
   const [candidacies, setCandidacies] = useState<Candidacy[]>([]);
   const [loading, setLoading] = useState(true);
@@ -81,11 +86,6 @@ export const AdminCandidacies = () => {
     }
   };
 
-  const handleLogout = () => {
-    logout();
-    navigate('/login');
-  };
-
   const getStatusBadgeColor = (status: string) => {
     switch (status) {
       case 'pending':
@@ -127,56 +127,13 @@ export const AdminCandidacies = () => {
 
   return (
     <div className="min-h-screen bg-gray-50">
-      {/* Navigation */}
-      <nav className="bg-sport-gradient text-white shadow-lg">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex justify-between items-center h-16">
-            <img
-              src="/logo.png"
-              alt="Sport Network"
-              className="h-14 w-auto cursor-pointer object-contain brightness-0 invert"
-              onClick={() => navigate('/admin')}
-            />
-            <div className="flex items-center gap-6">
-              <button onClick={() => navigate('/admin')} className="hover:opacity-80 transition-opacity">
-                Dashboard
-              </button>
-              <button onClick={() => navigate('/admin/users')} className="hover:opacity-80 transition-opacity">
-                Utenti
-              </button>
-              <button onClick={() => navigate('/admin/events')} className="hover:opacity-80 transition-opacity">
-                Eventi
-              </button>
-              <button onClick={() => navigate('/admin/candidacies')} className="hover:opacity-80 transition-opacity font-semibold">
-                Candidature
-              </button>
-              <button onClick={() => navigate('/dashboard')} className="hover:opacity-80 transition-opacity">
-                Vista Utente
-              </button>
-              <button
-                onClick={handleLogout}
-                className="bg-white/20 backdrop-blur px-4 py-2 rounded-lg hover:bg-white/30 transition-colors"
-              >
-                Logout
-              </button>
-            </div>
-          </div>
-        </div>
-      </nav>
+      <Header />
 
       {/* Main Content */}
       <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        <div className="flex items-center gap-4 mb-6">
-          <button
-            onClick={() => navigate('/admin')}
-            className="p-2 hover:bg-gray-200 rounded-lg transition-colors"
-          >
-            <ChevronLeft className="w-6 h-6 text-gray-600" />
-          </button>
-          <h1 className="text-3xl font-bold text-sport-navy flex items-center gap-3">
-            <Award className="w-8 h-8" />
-            Gestione Candidature Sport Champion
-          </h1>
+        <div className="mb-8">
+          <h2 className="text-3xl font-bold text-sport-navy mb-2">Gestione Candidature</h2>
+          <p className="text-gray-600">Revisiona le candidature per diventare Sport Champion</p>
         </div>
 
         {error && (
@@ -192,8 +149,8 @@ export const AdminCandidacies = () => {
         )}
 
         {/* Filters */}
-        <div className="bg-white rounded-lg shadow p-4 mb-6">
-          <div className="flex gap-3">
+        <div className="bg-white rounded-xl shadow-md p-6 mb-6">
+          <div className="flex flex-wrap gap-3">
             <button
               onClick={() => setFilterStatus('all')}
               className={`px-4 py-2 rounded-lg font-semibold transition-colors ${
@@ -238,51 +195,68 @@ export const AdminCandidacies = () => {
         </div>
 
         {/* Candidacies List */}
-        <div className="grid gap-4">
+        <div className="bg-white rounded-xl shadow-md overflow-hidden">
           {filteredCandidacies.length === 0 ? (
-            <div className="bg-white rounded-lg shadow p-8 text-center text-gray-500">
+            <div className="p-8 text-center text-gray-500">
               Nessuna candidatura trovata.
             </div>
           ) : (
-            filteredCandidacies.map((candidacy) => (
-              <div key={candidacy.id} className="bg-white rounded-lg shadow p-6">
-                <div className="flex justify-between items-start mb-4">
-                  <div>
-                    <h3 className="text-lg font-semibold text-sport-navy">
-                      {candidacy.user.firstName} {candidacy.user.lastName}
-                    </h3>
-                    <p className="text-sm text-gray-600">{candidacy.user.email}</p>
-                    <p className="text-xs text-gray-500 mt-1">
-                      Inviata il {new Date(candidacy.createdAt).toLocaleDateString('it-IT')}
-                    </p>
-                  </div>
-                  <span className={`px-3 py-1 rounded-full text-xs font-semibold ${getStatusBadgeColor(candidacy.status)}`}>
-                    {getStatusLabel(candidacy.status)}
-                  </span>
-                </div>
-
-                <div className="bg-gray-50 p-4 rounded-lg mb-4">
-                  <p className="text-sm font-semibold text-gray-700 mb-2">Motivazione:</p>
-                  <p className="text-gray-600">{candidacy.motivation}</p>
-                </div>
-
-                {candidacy.status === 'pending' && (
-                  <button
-                    onClick={() => setSelectedCandidacy(candidacy)}
-                    className="bg-sport-gradient text-white px-4 py-2 rounded-lg font-semibold hover:opacity-90 transition-opacity"
-                  >
-                    Revisiona
-                  </button>
-                )}
-
-                {candidacy.status !== 'pending' && candidacy.adminNotes && (
-                  <div className="bg-blue-50 p-4 rounded-lg border border-blue-200">
-                    <p className="text-sm font-semibold text-blue-700 mb-2">Note dell'amministratore:</p>
-                    <p className="text-blue-600">{candidacy.adminNotes}</p>
-                  </div>
-                )}
-              </div>
-            ))
+            <table className="min-w-full divide-y divide-gray-200">
+              <thead className="bg-gray-50">
+                <tr>
+                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                    Candidato
+                  </th>
+                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                    Sport
+                  </th>
+                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                    Data Invio
+                  </th>
+                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                    Stato
+                  </th>
+                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                    Azioni
+                  </th>
+                </tr>
+              </thead>
+              <tbody className="bg-white divide-y divide-gray-200">
+                {filteredCandidacies.map((candidacy) => (
+                  <tr key={candidacy.id} className="hover:bg-gray-50">
+                    <td className="px-6 py-4 whitespace-nowrap">
+                      <div>
+                        <div className="font-medium text-gray-900">
+                          {candidacy.user.firstName} {candidacy.user.lastName}
+                        </div>
+                        <div className="text-sm text-gray-500">
+                          {candidacy.user.email}
+                        </div>
+                      </div>
+                    </td>
+                    <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900 font-medium">
+                      {candidacy.category?.name || 'N/A'}
+                    </td>
+                    <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                      {new Date(candidacy.createdAt).toLocaleDateString('it-IT')}
+                    </td>
+                    <td className="px-6 py-4 whitespace-nowrap">
+                      <span className={`inline-flex px-2 py-1 text-xs font-semibold rounded-full ${getStatusBadgeColor(candidacy.status)}`}>
+                        {getStatusLabel(candidacy.status)}
+                      </span>
+                    </td>
+                    <td className="px-6 py-4 whitespace-nowrap text-sm">
+                      <button
+                        onClick={() => setSelectedCandidacy(candidacy)}
+                        className="text-sport-teal hover:text-sport-navy font-medium"
+                      >
+                        {candidacy.status === 'pending' ? 'Revisiona' : 'Dettagli'}
+                      </button>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
           )}
         </div>
       </main>
@@ -298,7 +272,9 @@ export const AdminCandidacies = () => {
             onClick={(e) => e.stopPropagation()}
           >
             <div className="p-6">
-              <h2 className="text-2xl font-bold text-sport-navy mb-4">Revisiona Candidatura</h2>
+              <h2 className="text-2xl font-bold text-sport-navy mb-4">
+                {selectedCandidacy.status === 'pending' ? 'Revisiona Candidatura' : 'Dettagli Candidatura'}
+              </h2>
 
               <div className="mb-4">
                 <h3 className="font-semibold text-gray-700">Candidato:</h3>
@@ -306,6 +282,14 @@ export const AdminCandidacies = () => {
                   {selectedCandidacy.user.firstName} {selectedCandidacy.user.lastName}
                 </p>
                 <p className="text-sm text-gray-600">{selectedCandidacy.user.email}</p>
+                <div className="mt-2 flex items-center gap-2">
+                  <span className={`inline-flex px-2 py-1 text-xs font-semibold rounded-full ${getStatusBadgeColor(selectedCandidacy.status)}`}>
+                    {getStatusLabel(selectedCandidacy.status)}
+                  </span>
+                  <span className="bg-sport-gradient-button text-white px-2 py-1 text-xs font-semibold rounded-full">
+                    {selectedCandidacy.category?.name || 'N/A'}
+                  </span>
+                </div>
               </div>
 
               <div className="mb-6">
@@ -315,55 +299,66 @@ export const AdminCandidacies = () => {
                 </div>
               </div>
 
-              <div className="mb-6">
-                <label className="block text-sm font-medium text-gray-700 mb-2">
-                  Note dell'amministratore (opzionale)
-                </label>
-                <textarea
-                  value={adminNotes}
-                  onChange={(e) => setAdminNotes(e.target.value)}
-                  placeholder="Aggiungi eventuali note o feedback per il candidato..."
-                  className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-sport-teal focus:border-transparent resize-none"
-                  rows={4}
-                />
-              </div>
+              {selectedCandidacy.status === 'pending' ? (
+                <div className="mb-6">
+                  <label className="block text-sm font-medium text-gray-700 mb-2">
+                    Note dell'amministratore (opzionale)
+                  </label>
+                  <textarea
+                    value={adminNotes}
+                    onChange={(e) => setAdminNotes(e.target.value)}
+                    placeholder="Aggiungi eventuali note o feedback per il candidato..."
+                    className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-sport-teal focus:border-transparent resize-none"
+                    rows={4}
+                  />
+                </div>
+              ) : selectedCandidacy.adminNotes ? (
+                <div className="mb-6">
+                  <h3 className="font-semibold text-gray-700 mb-2">Note dell'amministratore:</h3>
+                  <div className="bg-blue-50 p-4 rounded-lg border border-blue-100">
+                    <p className="text-blue-800 italic">{selectedCandidacy.adminNotes}</p>
+                  </div>
+                </div>
+              ) : null}
 
-              <div className="flex gap-3">
-                <button
-                  onClick={() => handleReview(selectedCandidacy.id, 'approved')}
-                  disabled={reviewing}
-                  className="flex-1 bg-green-500 text-white py-3 rounded-lg font-semibold hover:bg-green-600 transition-colors disabled:opacity-50 flex items-center justify-center gap-2"
-                >
-                  {reviewing ? (
-                    <>
-                      <div className="animate-spin rounded-full h-5 w-5 border-2 border-white border-t-transparent"></div>
-                      Elaborazione...
-                    </>
-                  ) : (
-                    <>
-                      <Check className="w-5 h-5" />
-                      Approva
-                    </>
-                  )}
-                </button>
-                <button
-                  onClick={() => handleReview(selectedCandidacy.id, 'rejected')}
-                  disabled={reviewing}
-                  className="flex-1 bg-red-500 text-white py-3 rounded-lg font-semibold hover:bg-red-600 transition-colors disabled:opacity-50 flex items-center justify-center gap-2"
-                >
-                  {reviewing ? (
-                    <>
-                      <div className="animate-spin rounded-full h-5 w-5 border-2 border-white border-t-transparent"></div>
-                      Elaborazione...
-                    </>
-                  ) : (
-                    <>
-                      <X className="w-5 h-5" />
-                      Rifiuta
-                    </>
-                  )}
-                </button>
-              </div>
+              {selectedCandidacy.status === 'pending' ? (
+                <div className="flex gap-3">
+                  <button
+                    onClick={() => handleReview(selectedCandidacy.id, 'approved')}
+                    disabled={reviewing}
+                    className="flex-1 bg-green-500 text-white py-3 rounded-lg font-semibold hover:bg-green-600 transition-colors disabled:opacity-50 flex items-center justify-center gap-2"
+                  >
+                    {reviewing ? (
+                      <>
+                        <div className="animate-spin rounded-full h-5 w-5 border-2 border-white border-t-transparent"></div>
+                        Elaborazione...
+                      </>
+                    ) : (
+                      <>
+                        <Check className="w-5 h-5" />
+                        Approva
+                      </>
+                    )}
+                  </button>
+                  <button
+                    onClick={() => handleReview(selectedCandidacy.id, 'rejected')}
+                    disabled={reviewing}
+                    className="flex-1 bg-red-500 text-white py-3 rounded-lg font-semibold hover:bg-red-600 transition-colors disabled:opacity-50 flex items-center justify-center gap-2"
+                  >
+                    {reviewing ? (
+                      <>
+                        <div className="animate-spin rounded-full h-5 w-5 border-2 border-white border-t-transparent"></div>
+                        Elaborazione...
+                      </>
+                    ) : (
+                      <>
+                        <X className="w-5 h-5" />
+                        Rifiuta
+                      </>
+                    )}
+                  </button>
+                </div>
+              ) : null}
 
               <button
                 onClick={() => {
@@ -372,7 +367,7 @@ export const AdminCandidacies = () => {
                 }}
                 className="w-full mt-3 bg-gray-200 text-gray-700 py-3 rounded-lg font-semibold hover:bg-gray-300 transition-colors"
               >
-                Annulla
+                Chiudi
               </button>
             </div>
           </div>

@@ -6,10 +6,12 @@ import { Category } from '../categories/entities/category.entity';
 import { EventUpdate } from './entities/event-update.entity';
 import { EventPhoto } from './entities/event-photo.entity';
 import { User } from '../users/entities/user.entity';
+import { Site } from '../sites/entities/site.entity';
 import { CreateEventDto } from './dto/create-event.dto';
 import { UpdateEventDto } from './dto/update-event.dto';
 import { CreateEventUpdateDto } from './dto/create-event-update.dto';
 import { CreateEventPhotoDto } from './dto/create-event-photo.dto';
+import { In } from 'typeorm';
 
 @Injectable()
 export class EventsService {
@@ -24,9 +26,13 @@ export class EventsService {
     private eventPhotosRepository: Repository<EventPhoto>,
     @InjectRepository(User)
     private usersRepository: Repository<User>,
+    @InjectRepository(Site)
+    private sitesRepository: Repository<Site>,
   ) {}
 
   async create(createEventDto: CreateEventDto): Promise<Event> {
+    const { siteIds, ...eventData } = createEventDto;
+
     const category = await this.categoriesRepository.findOne({
       where: { id: createEventDto.categoryId },
     });
@@ -35,22 +41,54 @@ export class EventsService {
       throw new NotFoundException(`Category with ID ${createEventDto.categoryId} not found`);
     }
 
+    let sites: Site[] = [];
+    if (siteIds && siteIds.length > 0) {
+      sites = await this.sitesRepository.findBy({ id: In(siteIds) });
+    }
+
     const event = this.eventsRepository.create({
-      ...createEventDto,
+      ...eventData,
       category,
+      sites,
     });
 
     return this.eventsRepository.save(event);
   }
 
-  async findAll(): Promise<Event[]> {
-    return this.eventsRepository.find({ relations: ['category', 'bookings'] });
+  async findAll(categoryId?: number, siteIds?: number[]): Promise<Event[]> {
+    const query = this.eventsRepository.createQueryBuilder('event')
+      .leftJoinAndSelect('event.category', 'category')
+      .leftJoinAndSelect('event.sites', 'sites')
+      .leftJoinAndSelect('event.bookings', 'bookings')
+      .leftJoinAndSelect('bookings.user', 'user');
+
+    if (categoryId) {
+      query.andWhere('category.id = :categoryId', { categoryId });
+    }
+
+    if (siteIds && siteIds.length > 0) {
+      // Use WHERE EXISTS to filter accurately by sites
+      query.andWhere(qb => {
+        const subQuery = qb.subQuery()
+          .select('1')
+          .from('event_sites', 'es')
+          .where('es.event_id = event.id')
+          .andWhere('es.site_id IN (:...siteIds)')
+          .getQuery();
+        return 'EXISTS ' + subQuery;
+      }).setParameter('siteIds', siteIds);
+    } else if (siteIds) {
+      // User is logged in but has no sites assigned, or empty list
+      query.andWhere('1 = 0');
+    }
+
+    return query.getMany();
   }
 
   async findOne(id: string): Promise<Event> {
     const event = await this.eventsRepository.findOne({
-      where: { id },
-      relations: ['category', 'bookings'],
+      where: { id: id as any },
+      relations: ['category', 'sites', 'bookings', 'bookings.user'],
     });
 
     if (!event) {
@@ -61,21 +99,35 @@ export class EventsService {
   }
 
   async update(id: string, updateEventDto: UpdateEventDto): Promise<Event> {
+    const { siteIds, categoryId, ...eventData } = updateEventDto;
     const event = await this.findOne(id);
 
-    if (updateEventDto.categoryId) {
+    if (categoryId !== undefined && categoryId !== null) {
       const category = await this.categoriesRepository.findOne({
-        where: { id: updateEventDto.categoryId },
+        where: { id: categoryId },
       });
 
       if (!category) {
-        throw new NotFoundException(`Category with ID ${updateEventDto.categoryId} not found`);
+        throw new NotFoundException(`Category with ID ${categoryId} not found`);
       }
 
       event.category = category;
     }
 
-    Object.assign(event, updateEventDto);
+    // Rimuoviamo eventuali proprietà 'sites' o 'category' da eventData per evitare sovrascritture accidentali
+    delete (eventData as any).sites;
+    delete (eventData as any).category;
+
+    Object.assign(event, eventData);
+
+    if (siteIds !== undefined && siteIds !== null) {
+      if (siteIds.length > 0) {
+        event.sites = await this.sitesRepository.findBy({ id: In(siteIds) });
+      } else {
+        event.sites = [];
+      }
+    }
+
     return this.eventsRepository.save(event);
   }
 
@@ -87,21 +139,20 @@ export class EventsService {
   async getParticipants(id: string) {
     const event = await this.eventsRepository.findOne({
       where: { id },
-      relations: ['bookings', 'bookings.user', 'bookings.user.preferredCategories'],
+      relations: ['bookings', 'bookings.user', 'bookings.guests'],
     });
 
     if (!event) {
       throw new NotFoundException(`Event with ID ${id} not found`);
     }
 
-    return {
-      event: {
-        id: event.id,
-        title: event.title,
-        dateTime: event.dateTime,
-        maxParticipants: event.maxParticipants,
-      },
-      participants: event.bookings.map((booking) => ({
+    const participants: any[] = [];
+    for (const booking of event.bookings) {
+      // Only confirmed/paid bookings are considered registered
+      if (booking.status !== 'confirmed' && booking.paymentStatus !== 'completed') continue;
+
+      // Add main user
+      participants.push({
         bookingId: booking.id,
         userId: booking.user.id,
         email: booking.user.email,
@@ -111,7 +162,38 @@ export class EventsService {
         paymentStatus: booking.paymentStatus,
         amount: booking.amount,
         createdAt: booking.createdAt,
-      })),
+        isGuest: false,
+        customFieldAnswers: booking.customFieldAnswers
+      });
+
+      // Add guests
+      if (booking.guests && booking.guests.length > 0) {
+        for (const guest of booking.guests) {
+          participants.push({
+            bookingId: `${booking.id}-guest-${guest.id}`,
+            userId: null,
+            email: `Ospite di ${booking.user.firstName} ${booking.user.lastName}`,
+            firstName: guest.firstName,
+            lastName: `${guest.lastName} (Ospite)`,
+            status: booking.status,
+            paymentStatus: booking.paymentStatus,
+            amount: 0,
+            createdAt: booking.createdAt,
+            isGuest: true,
+            customFieldAnswers: booking.customFieldAnswers
+          });
+        }
+      }
+    }
+
+    return {
+      event: {
+        id: event.id,
+        title: event.title,
+        dateTime: event.dateTime,
+        maxParticipants: event.maxParticipants,
+      },
+      participants,
     };
   }
 

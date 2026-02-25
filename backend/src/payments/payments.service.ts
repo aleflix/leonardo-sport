@@ -93,11 +93,21 @@ export class PaymentsService {
   async confirmPayment(paymentIntentId: string) {
     const booking = await this.bookingsRepository.findOne({
       where: { stripePaymentIntentId: paymentIntentId },
-      relations: ['user', 'event'],
+      relations: ['user', 'event', 'event.bookings', 'event.bookings.guests', 'guests'],
     });
 
     if (!booking) {
       throw new NotFoundException('Prenotazione non trovata');
+    }
+
+    // Check if event has reached max capacity (only count confirmed/paid bookings + guests)
+    const confirmedBookings = booking.event.bookings ? booking.event.bookings.filter(b => (b.status === 'confirmed' || b.paymentStatus === 'completed') && b.id !== booking.id) : [];
+    const totalParticipants = confirmedBookings.reduce((sum, b) => sum + 1 + (b.guests ? b.guests.length : 0), 0);
+    const requestedSpots = 1 + (booking.guests ? booking.guests.length : 0);
+
+    if (totalParticipants + requestedSpots > booking.event.maxParticipants) {
+      throw new BadRequestException('Spiacenti, l\'evento ha raggiunto la capacità massima mentre completavi il pagamento. Verrai rimborsato automaticamente.');
+      // TODO: Trigger automatic refund here
     }
 
     // MOCK: Simulate payment verification

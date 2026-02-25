@@ -1,6 +1,7 @@
-import { Entity, PrimaryGeneratedColumn, Column, CreateDateColumn, UpdateDateColumn, ManyToOne } from 'typeorm';
+import { Entity, PrimaryGeneratedColumn, Column, CreateDateColumn, UpdateDateColumn, ManyToOne, OneToMany } from 'typeorm';
 import { User } from '../../users/entities/user.entity';
 import { Event } from '../../events/entities/event.entity';
+import { Guest } from './guest.entity';
 
 @Entity('bookings')
 export class Booking {
@@ -13,6 +14,9 @@ export class Booking {
   @ManyToOne(() => Event)
   event: Event;
 
+  @OneToMany(() => Guest, (guest) => guest.booking, { cascade: true })
+  guests: Guest[];
+
   @Column({ default: 'pending' })
   status: string; // pending, confirmed, cancelled
 
@@ -24,6 +28,9 @@ export class Booking {
 
   @Column({ nullable: true })
   stripePaymentIntentId: string;
+
+  @Column({ type: 'simple-json', nullable: true })
+  customFieldAnswers: Record<string, any>;
 
   @CreateDateColumn()
   createdAt: Date;

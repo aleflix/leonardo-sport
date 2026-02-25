@@ -1,10 +1,11 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, UnauthorizedException } from '@nestjs/common';
 import { PassportStrategy } from '@nestjs/passport';
 import { ExtractJwt, Strategy } from 'passport-jwt';
+import { UsersService } from '../users/users.service';
 
 @Injectable()
 export class JwtStrategy extends PassportStrategy(Strategy) {
-  constructor() {
+  constructor(private usersService: UsersService) {
     super({
       jwtFromRequest: ExtractJwt.fromAuthHeaderAsBearerToken(),
       ignoreExpiration: false,
@@ -13,6 +14,18 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
   }
 
   async validate(payload: any) {
-    return { userId: payload.sub, email: payload.email, role: payload.role };
+    // Fetch fresh user data from DB to ensure site access and roles are always up to date
+    const user = await this.usersService.findOne(payload.sub);
+    
+    if (!user || !user.isActive) {
+      throw new UnauthorizedException('Utente non trovato o non attivo');
+    }
+
+    return { 
+      userId: payload.sub, 
+      email: payload.email, 
+      role: user.role,
+      siteIds: user.sites?.map(s => s.id) || []
+    };
   }
 }

@@ -1,0 +1,21 @@
+ogni utente può invitare una persona in più per ogni evento, questa persona va aggiunta al counter dei posti dell'evento. Dobbiamo chiedere nome e cognome della persona invitata.
+aggiungere una pagina iniziale dove l'utente può vedere cosa c'è e poi effettuare il login o registrarsi (cappello iniziale in cui spieghiamo cos'è lo sportnetwork)
+3 utenze: admin (Sport Manager), organizzatore (Sport Champion), base
+Sezione News per ogni sport che sarà moderata dai champions di quello sport 
+Inserire un bottone nella pagina di dettaglio dell'evento con form di contatto in un modale per chiedere informazioni su un evento
+Introddure i giorni massimo entro cui è possibile cancellare la prenotazione di un evento nel form di creazione evento e poi renderlo attuale per gli utenti base che non potranno disdire la prenotazione prima di quello specifico numero di giorni.
+Finché un utente non effettua il pagamento, non considerarlo iscritto a un evento.
+Creare una pagina dedicata per la candidatura a diventare Sport Champion con contenuti Leonardo.
+All'interno del modale per la creazione dell'evento si dovranno selezionare anche i siti leonardo. I siti leonardo dovranno essere assegnati anche nel profilo degl utenti base. Gli utenti base vedranno solo gli eventi disponibili per i loro specifici siti. (Lasciano la possibilità con un toggle di poter visualizzare tutte le iniziative per tutti i siti)
+
+in una fase 2: Dare la possibilità agli utenti base di poter segnalare eventi esterni.
+
+--------------------------------------------
+Per registrarsi bisogna chiedere numero di matricola badge Leonardo
+Dare la possibilità di inserire un prezzo dedicato alle persone in più
+Dare la possibilità in fase di creazione dell'evento di inserire info extra tipo la taglia della maglia, con link per aprire la guida taglie.
+
+--------------------------------------------
+Abbiamo discusso dei requisiti per la creazione dle dominio, questi i dati e poi rimangono da smarcare con il DPO i temi legati alla GDPR 
+
+Implementare notifica per gli utenti che hanno sport preferito e sito di appartenza. Notificare le novità per quello specifico. Faremo scegliere all'utente le notifiche a cui iscriversi dal profilo (anche da siti differenti).

@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import api from '../api/axios';
 import { useAuthStore } from '../store/authStore';
+import { Header } from '../components/Header';
 
 interface Stats {
   totalUsers: number;
@@ -15,7 +16,7 @@ export const AdminDashboard = () => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const navigate = useNavigate();
-  const { logout, user } = useAuthStore();
+  const { user } = useAuthStore();
 
   useEffect(() => {
     // Check if user is admin
@@ -51,11 +52,6 @@ export const AdminDashboard = () => {
     fetchStats();
   }, [user, navigate]);
 
-  const handleLogout = () => {
-    logout();
-    navigate('/login');
-  };
-
   if (loading) {
     return (
       <div className="min-h-screen bg-gray-50 flex items-center justify-center">
@@ -66,45 +62,7 @@ export const AdminDashboard = () => {
 
   return (
     <div className="min-h-screen bg-gray-50">
-      {/* Navigation */}
-      <nav className="bg-sport-gradient text-white shadow-lg">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex flex-col sm:flex-row justify-between items-center py-4 sm:h-16 gap-4 sm:gap-0">
-            <div className="flex items-center gap-3">
-              <img
-                src="/logo.png"
-                alt="Sport Network"
-                className="h-12 sm:h-14 w-auto cursor-pointer object-contain brightness-0 invert"
-                onClick={() => navigate('/admin')}
-              />
-              <span className="text-sm font-semibold bg-white/20 px-3 py-1 rounded-full">Admin</span>
-            </div>
-            <div className="flex flex-wrap items-center justify-center gap-3 sm:gap-6">
-              <button onClick={() => navigate('/admin')} className="hover:opacity-80 transition-opacity text-sm sm:text-base font-semibold">
-                Dashboard
-              </button>
-              <button onClick={() => navigate('/admin/users')} className="hover:opacity-80 transition-opacity text-sm sm:text-base">
-                Utenti
-              </button>
-              <button onClick={() => navigate('/admin/events')} className="hover:opacity-80 transition-opacity text-sm sm:text-base">
-                Eventi
-              </button>
-              <button onClick={() => navigate('/admin/candidacies')} className="hover:opacity-80 transition-opacity text-sm sm:text-base">
-                Candidature
-              </button>
-              <button onClick={() => navigate('/dashboard')} className="hover:opacity-80 transition-opacity text-sm sm:text-base">
-                Vista Utente
-              </button>
-              <button
-                onClick={handleLogout}
-                className="bg-white/20 backdrop-blur px-3 sm:px-4 py-2 rounded-lg hover:bg-white/30 transition-colors text-sm sm:text-base"
-              >
-                Logout
-              </button>
-            </div>
-          </div>
-        </div>
-      </nav>
+<Header />
 
       {/* Main Content */}
       <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">

@@ -1,10 +1,11 @@
-import { Controller, Get, Post, Body, Patch, Param, Delete, UseGuards, Res, Request } from '@nestjs/common';
+import { Controller, Get, Post, Body, Patch, Param, Delete, UseGuards, Res, Request, Query } from '@nestjs/common';
 import { EventsService } from './events.service';
 import { CreateEventDto } from './dto/create-event.dto';
 import { UpdateEventDto } from './dto/update-event.dto';
 import { CreateEventUpdateDto } from './dto/create-event-update.dto';
 import { CreateEventPhotoDto } from './dto/create-event-photo.dto';
 import { JwtAuthGuard } from '../auth/jwt-auth.guard';
+import { OptionalJwtAuthGuard } from '../auth/optional-jwt-auth.guard';
 import { RolesGuard } from '../auth/roles.guard';
 import { Roles } from '../auth/roles.decorator';
 import type { Response } from 'express';
@@ -20,9 +21,22 @@ export class EventsController {
     return this.eventsService.create(createEventDto);
   }
 
+  @UseGuards(OptionalJwtAuthGuard)
   @Get()
-  findAll() {
-    return this.eventsService.findAll();
+  findAll(
+    @Request() req: any,
+    @Query('categoryId') categoryId?: string,
+    @Query('showAll') showAll?: string
+  ) {
+    const isShowAll = showAll === 'true';
+    const isAdmin = req.user?.role === 'admin';
+    // Gli admin vedono sempre tutto se non specificano diversamente, Gli utenti vedono filtrato per i loro siti
+    const userSites = (req.user && !isShowAll && !isAdmin) ? req.user.siteIds : undefined;
+    
+    return this.eventsService.findAll(
+      categoryId ? +categoryId : undefined,
+      userSites
+    );
   }
 
   @Get(':id')

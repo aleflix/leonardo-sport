@@ -3,6 +3,11 @@ import { useNavigate } from 'react-router-dom';
 import api from '../api/axios';
 import { useAuthStore } from '../store/authStore';
 import type { User } from '../store/authStore';
+import { Header } from '../components/Header';
+import { Button } from '../components/Button';
+import { Badge } from '../components/Badge';
+import { Loading } from '../components/Loading';
+import { Card } from '../components/Card';
 
 interface UserWithBookings extends User {
   bookings?: any[];
@@ -19,12 +24,19 @@ export const AdminUsers = () => {
   const [selectedUser, setSelectedUser] = useState<UserWithBookings | null>(null);
   const [showDetailModal, setShowDetailModal] = useState(false);
   const [showResetPasswordModal, setShowResetPasswordModal] = useState(false);
+  const [editMode, setEditMode] = useState(false);
+  const [editedFirstName, setEditedFirstName] = useState('');
+  const [editedLastName, setEditedLastName] = useState('');
+  const [editedSede, setEditedSede] = useState('');
+  const [editedSiteIds, setEditedSiteIds] = useState<number[]>([]);
+  const [allSites, setAllSites] = useState<any[]>([]);
   const [newPassword, setNewPassword] = useState('');
   const [actionLoading, setActionLoading] = useState(false);
   const [actionError, setActionError] = useState('');
   const [successMessage, setSuccessMessage] = useState('');
+  const [categories, setCategories] = useState<any[]>([]);
   const navigate = useNavigate();
-  const { logout, user: currentUser } = useAuthStore();
+  const { user: currentUser } = useAuthStore();
 
   useEffect(() => {
     if (currentUser && currentUser.role !== 'admin') {
@@ -32,7 +44,27 @@ export const AdminUsers = () => {
       return;
     }
     fetchUsers();
+    fetchCategories();
+    fetchSites();
   }, [currentUser, navigate]);
+
+  const fetchSites = async () => {
+    try {
+      const { data } = await api.get('/sites');
+      setAllSites(data);
+    } catch (err: any) {
+      console.error('Error fetching sites:', err);
+    }
+  };
+
+  const fetchCategories = async () => {
+    try {
+      const { data } = await api.get('/categories');
+      setCategories(data);
+    } catch (err: any) {
+      console.error('Error fetching categories:', err);
+    }
+  };
 
   useEffect(() => {
     let filtered = users;
@@ -71,11 +103,49 @@ export const AdminUsers = () => {
     try {
       const { data } = await api.get(`/users/${userId}/with-bookings`);
       setSelectedUser(data);
+      setEditedFirstName(data.firstName || '');
+      setEditedLastName(data.lastName || '');
+      setEditedSede(data.sede || '');
+      setEditedSiteIds(data.sites?.map((s: any) => s.id) || []);
+      setEditMode(false);
       setShowDetailModal(true);
     } catch (err: any) {
       console.error('Error loading user details:', err);
       const errorMessage = err.response?.data?.message || err.message || 'Errore nel caricamento dei dettagli utente';
       setError(`Errore nel caricamento dei dettagli utente: ${errorMessage}`);
+    } finally {
+      setActionLoading(false);
+    }
+  };
+
+  const handleUpdateUserDetails = async () => {
+    if (!selectedUser) return;
+    
+    setActionLoading(true);
+    setActionError('');
+    try {
+      await api.patch(`/users/${selectedUser.id}`, {
+        firstName: editedFirstName,
+        lastName: editedLastName,
+        sede: editedSede,
+        siteIds: editedSiteIds
+      });
+      
+      // Update local state
+      setSelectedUser({
+        ...selectedUser,
+        firstName: editedFirstName,
+        lastName: editedLastName,
+        sede: editedSede,
+        sites: allSites.filter(s => editedSiteIds.includes(s.id))
+      });
+      
+      await fetchUsers();
+      setEditMode(false);
+      setSuccessMessage('Dati utente aggiornati con successo');
+      setTimeout(() => setSuccessMessage(''), 3000);
+    } catch (err: any) {
+      setActionError('Errore nell\'aggiornamento dei dati');
     } finally {
       setActionLoading(false);
     }
@@ -101,11 +171,51 @@ export const AdminUsers = () => {
     setActionError('');
     try {
       await api.post(`/users/${userId}/update-role`, { role: newRole });
+      
+      // Update selectedUser local state
+      if (selectedUser && selectedUser.id === userId) {
+        setSelectedUser({ ...selectedUser, role: newRole });
+      }
+      
       await fetchUsers();
       setSuccessMessage('Ruolo utente aggiornato con successo');
       setTimeout(() => setSuccessMessage(''), 3000);
     } catch (err: any) {
       setActionError('Errore nell\'aggiornamento del ruolo');
+    } finally {
+      setActionLoading(false);
+    }
+  };
+
+  const handleUpdateManagedCategories = async (userId: string, categoryId: number, isChecked: boolean) => {
+    if (!selectedUser) return;
+
+    setActionLoading(true);
+    setActionError('');
+    
+    const currentManagedIds = selectedUser.managedCategories?.map((c: any) => c.id) || [];
+    let updatedManagedIds;
+
+    if (isChecked) {
+      updatedManagedIds = [...currentManagedIds, categoryId];
+    } else {
+      updatedManagedIds = currentManagedIds.filter((id: number) => id !== categoryId);
+    }
+
+    try {
+      await api.patch(`/users/${userId}`, { managedCategoryIds: updatedManagedIds });
+      
+      // Update local state for the modal
+      const { data } = await api.get(`/users/${userId}/with-bookings`);
+      setSelectedUser(data);
+      
+      // Update the main users list to reflect changes
+      await fetchUsers();
+      
+      setSuccessMessage('Categorie gestite aggiornate con successo');
+      setTimeout(() => setSuccessMessage(''), 3000);
+    } catch (err: any) {
+      setActionError('Errore nell\'aggiornamento delle categorie gestite');
     } finally {
       setActionLoading(false);
     }
@@ -129,19 +239,14 @@ export const AdminUsers = () => {
     }
   };
 
-  const handleLogout = () => {
-    logout();
-    navigate('/login');
-  };
-
-  const getRoleBadgeColor = (role: string) => {
+  const getRoleBadgeColor = (role: string): any => {
     switch (role) {
       case 'admin':
-        return 'bg-red-100 text-red-800';
+        return 'red';
       case 'sport_champion':
-        return 'bg-purple-100 text-purple-800';
+        return 'purple';
       default:
-        return 'bg-gray-100 text-gray-800';
+        return 'gray';
     }
   };
 
@@ -158,53 +263,16 @@ export const AdminUsers = () => {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
-        <div className="animate-spin rounded-full h-12 w-12 border-4 border-sport-teal border-t-transparent"></div>
+      <div className="min-h-screen bg-gray-50 flex flex-col">
+        <Header />
+        <Loading fullPage />
       </div>
     );
   }
 
   return (
     <div className="min-h-screen bg-gray-50">
-      {/* Navigation */}
-      <nav className="bg-sport-gradient text-white shadow-lg">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex flex-col sm:flex-row justify-between items-center py-4 sm:h-16 gap-4 sm:gap-0">
-            <div className="flex items-center gap-3">
-              <img
-                src="/logo.png"
-                alt="Sport Network"
-                className="h-12 sm:h-14 w-auto cursor-pointer object-contain brightness-0 invert"
-                onClick={() => navigate('/admin')}
-              />
-              <span className="text-sm font-semibold bg-white/20 px-3 py-1 rounded-full">Admin</span>
-            </div>
-            <div className="flex flex-wrap items-center justify-center gap-3 sm:gap-6">
-              <button onClick={() => navigate('/admin')} className="hover:opacity-80 transition-opacity text-sm sm:text-base">
-                Dashboard
-              </button>
-              <button onClick={() => navigate('/admin/users')} className="hover:opacity-80 transition-opacity text-sm sm:text-base font-semibold">
-                Utenti
-              </button>
-              <button onClick={() => navigate('/admin/events')} className="hover:opacity-80 transition-opacity text-sm sm:text-base">
-                Eventi
-              </button>
-              <button onClick={() => navigate('/admin/categories')} className="hover:opacity-80 transition-opacity text-sm sm:text-base">
-                Categorie
-              </button>
-              <button onClick={() => navigate('/dashboard')} className="hover:opacity-80 transition-opacity text-sm sm:text-base">
-                Vista Utente
-              </button>
-              <button
-                onClick={handleLogout}
-                className="bg-white/20 backdrop-blur px-3 sm:px-4 py-2 rounded-lg hover:bg-white/30 transition-colors text-sm sm:text-base"
-              >
-                Logout
-              </button>
-            </div>
-          </div>
-        </div>
-      </nav>
+      <Header />
 
       {/* Main Content */}
       <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
@@ -235,7 +303,7 @@ export const AdminUsers = () => {
                 placeholder="Email, nome o cognome..."
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
-                className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-sport-teal"
+                className="w-full h-[42px] px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-sport-teal"
               />
             </div>
 
@@ -244,7 +312,7 @@ export const AdminUsers = () => {
               <select
                 value={roleFilter}
                 onChange={(e) => setRoleFilter(e.target.value)}
-                className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-sport-teal"
+                className="w-full h-[42px] px-4 pr-10 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-sport-teal appearance-none bg-[url('data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20fill%3D%22none%22%20viewBox%3D%220%200%2024%2024%22%20stroke%3D%22%236B7280%22%3E%3Cpath%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20stroke-width%3D%222%22%20d%3D%22m19%209-7%207-7-7%22%2F%3E%3C%2Fsvg%3E')] bg-[length:1.25rem_1.25rem] bg-no-repeat bg-[right_10px_center]"
               >
                 <option value="all">Tutti i ruoli</option>
                 <option value="user">Utente</option>
@@ -294,18 +362,14 @@ export const AdminUsers = () => {
                       </div>
                     </td>
                     <td className="px-6 py-4 whitespace-nowrap">
-                      <span className={`inline-flex px-2 py-1 text-xs font-semibold rounded-full ${getRoleBadgeColor(user.role)}`}>
+                      <Badge color={getRoleBadgeColor(user.role)}>
                         {getRoleLabel(user.role)}
-                      </span>
+                      </Badge>
                     </td>
                     <td className="px-6 py-4 whitespace-nowrap">
-                      <span
-                        className={`inline-flex px-2 py-1 text-xs font-semibold rounded-full ${
-                          user.isActive ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'
-                        }`}
-                      >
+                      <Badge color={user.isActive ? 'green' : 'red'} dot>
                         {user.isActive ? 'Attivo' : 'Disattivato'}
-                      </span>
+                      </Badge>
                     </td>
                     <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                       {new Date(user.createdAt!).toLocaleDateString('it-IT')}
@@ -380,18 +444,81 @@ export const AdminUsers = () => {
 
               {/* User Info */}
               <div className="space-y-4 mb-6">
+                <div className="flex justify-between items-center bg-gray-50 p-3 rounded-lg border border-gray-100 mb-2">
+                  <div className="text-sm">
+                    <span className="text-gray-500">Modalità modifica:</span>
+                    <span className={`ml-2 font-bold ${editMode ? 'text-orange-600' : 'text-gray-400'}`}>
+                      {editMode ? 'ATTIVA' : 'INATTIVA'}
+                    </span>
+                  </div>
+                  <button
+                    onClick={() => {
+                      if (editMode) {
+                        setEditedFirstName(selectedUser.firstName || '');
+                        setEditedLastName(selectedUser.lastName || '');
+                        setEditedSede(selectedUser.sede || '');
+                      }
+                      setEditMode(!editMode);
+                    }}
+                    className={`px-3 py-1 rounded text-sm font-medium transition-colors ${
+                      editMode 
+                        ? 'bg-gray-200 text-gray-700 hover:bg-gray-300' 
+                        : 'bg-sport-navy text-white hover:bg-sport-navy/90'
+                    }`}
+                  >
+                    {editMode ? 'Annulla' : 'Modifica Dati Personnel'}
+                  </button>
+                </div>
+
                 <div className="grid grid-cols-2 gap-4">
                   <div>
                     <label className="text-sm font-medium text-gray-500">Nome</label>
-                    <p className="text-gray-900">{selectedUser.firstName}</p>
+                    {editMode ? (
+                      <input
+                        type="text"
+                        value={editedFirstName}
+                        onChange={(e) => setEditedFirstName(e.target.value)}
+                        className="w-full px-3 py-2 border border-blue-300 rounded focus:outline-none focus:ring-2 focus:ring-sport-teal"
+                      />
+                    ) : (
+                      <p className="text-gray-900">{selectedUser.firstName}</p>
+                    )}
                   </div>
                   <div>
                     <label className="text-sm font-medium text-gray-500">Cognome</label>
-                    <p className="text-gray-900">{selectedUser.lastName}</p>
+                    {editMode ? (
+                      <input
+                        type="text"
+                        value={editedLastName}
+                        onChange={(e) => setEditedLastName(e.target.value)}
+                        className="w-full px-3 py-2 border border-blue-300 rounded focus:outline-none focus:ring-2 focus:ring-sport-teal"
+                      />
+                    ) : (
+                      <p className="text-gray-900">{selectedUser.lastName}</p>
+                    )}
                   </div>
                   <div>
-                    <label className="text-sm font-medium text-gray-500">Sede</label>
-                    <p className="text-gray-900">{selectedUser.sede || 'Non specificata'}</p>
+                    <label className="text-sm font-medium text-gray-500">Sito Leonardo</label>
+                    {editMode ? (
+                      <select
+                        value={editedSiteIds[0] || ''}
+                        onChange={(e) => setEditedSiteIds(e.target.value ? [parseInt(e.target.value)] : [])}
+                        className="w-full px-3 py-2 border border-blue-300 rounded focus:outline-none focus:ring-2 focus:ring-sport-teal appearance-none bg-[url('data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20fill%3D%22none%22%20viewBox%3D%220%200%2024%2024%22%20stroke%3D%22%236B7280%22%3E%3Cpath%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20stroke-width%3D%222%22%20d%3D%22m19%209-7%207-7-7%22%2F%3E%3C%2Fsvg%3E')] bg-[length:1.25rem_1.25rem] bg-no-repeat bg-[right_10px_center]"
+                      >
+                        <option value="">Seleziona sito...</option>
+                        {allSites.map((site) => (
+                          <option key={site.id} value={site.id}>
+                            {site.name}
+                          </option>
+                        ))}
+                      </select>
+                    ) : (
+                      <p className="text-gray-900">
+                        {selectedUser.sites && selectedUser.sites.length > 0 
+                          ? selectedUser.sites.map((s: any) => s.name).join(', ') 
+                          : selectedUser.sede || 'Non specificata'}
+                      </p>
+                    )}
                   </div>
                   <div>
                     <label className="text-sm font-medium text-gray-500">Registrato</label>
@@ -401,19 +528,56 @@ export const AdminUsers = () => {
                   </div>
                 </div>
 
+                {editMode && (
+                  <div className="flex justify-end">
+                    <button
+                      onClick={handleUpdateUserDetails}
+                      disabled={actionLoading}
+                      className="bg-green-600 text-white px-4 py-2 rounded-lg font-medium hover:bg-green-700 transition-colors disabled:opacity-50 flex items-center gap-2"
+                    >
+                      {actionLoading ? 'Salvataggio...' : 'Salva Modifiche'}
+                    </button>
+                  </div>
+                )}
+
                 <div>
                   <label className="text-sm font-medium text-gray-500 block mb-2">Ruolo</label>
                   <select
                     value={selectedUser.role}
                     onChange={(e) => handleUpdateRole(selectedUser.id, e.target.value)}
                     disabled={actionLoading}
-                    className="px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-sport-teal disabled:bg-gray-100"
+                    className="h-[42px] px-4 pr-10 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-sport-teal disabled:bg-gray-100 appearance-none bg-[url('data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20fill%3D%22none%22%20viewBox%3D%220%200%2024%2024%22%20stroke%3D%22%236B7280%22%3E%3Cpath%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20stroke-width%3D%222%22%20d%3D%22m19%209-7%207-7-7%22%2F%3E%3C%2Fsvg%3E')] bg-[length:1.25rem_1.25rem] bg-no-repeat bg-[right_10px_center]"
                   >
                     <option value="user">Utente</option>
                     <option value="sport_champion">Sport Champion</option>
                     <option value="admin">Amministratore</option>
                   </select>
                 </div>
+
+                {selectedUser.role === 'sport_champion' && (
+                  <div className="bg-purple-50 p-4 rounded-lg border border-purple-100">
+                    <label className="text-sm font-bold text-purple-900 block mb-3">
+                      Categorie gestite (Sport Champion)
+                    </label>
+                    <div className="grid grid-cols-2 gap-3">
+                      {categories.map((category) => {
+                        const isManaged = selectedUser.managedCategories?.some((c: any) => c.id === category.id);
+                        return (
+                          <label key={category.id} className="flex items-center gap-2 text-sm text-gray-700 cursor-pointer hover:bg-white/50 p-1 rounded transition-colors">
+                            <input
+                              type="checkbox"
+                              checked={isManaged}
+                              disabled={actionLoading}
+                              onChange={(e) => handleUpdateManagedCategories(selectedUser.id, category.id, e.target.checked)}
+                              className="w-4 h-4 rounded border-gray-300 text-purple-600 focus:ring-purple-500"
+                            />
+                            {category.name}
+                          </label>
+                        );
+                      })}
+                    </div>
+                  </div>
+                )}
 
                 {selectedUser.preferredCategories && selectedUser.preferredCategories.length > 0 && (
                   <div>
@@ -498,7 +662,7 @@ export const AdminUsers = () => {
                   value={newPassword}
                   onChange={(e) => setNewPassword(e.target.value)}
                   placeholder="Inserisci nuova password"
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-sport-teal"
+                  className="w-full h-[42px] px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-sport-teal"
                 />
               </div>
 

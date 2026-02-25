@@ -20,7 +20,8 @@ export class AuthService {
   }
 
   async login(user: any) {
-    const payload = { email: user.email, sub: user.id, role: user.role };
+    const siteIds = user.sites ? user.sites.map(s => s.id) : [];
+    const payload = { email: user.email, sub: user.id, role: user.role, siteIds };
     return {
       access_token: this.jwtService.sign(payload),
       user: {
@@ -29,6 +30,8 @@ export class AuthService {
         firstName: user.firstName,
         lastName: user.lastName,
         role: user.role,
+        managedCategories: user.managedCategories || [],
+        sites: user.sites || [],
       },
     };
   }

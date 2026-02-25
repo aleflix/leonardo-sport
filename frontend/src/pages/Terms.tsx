@@ -1,4 +1,5 @@
 import { useNavigate } from 'react-router-dom';
+import { BackButton } from '../components/BackButton';
 
 export const Terms = () => {
   const navigate = useNavigate();
@@ -6,15 +7,7 @@ export const Terms = () => {
   return (
     <div className="min-h-screen bg-gray-50 py-12 px-4">
       <div className="max-w-4xl mx-auto bg-white rounded-xl shadow-lg p-8">
-        <button
-          onClick={() => navigate(-1)}
-          className="text-sport-teal hover:underline mb-6 flex items-center gap-2"
-        >
-          <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
-          </svg>
-          Indietro
-        </button>
+        <BackButton label="Indietro" className="mb-6" />
 
         <h1 className="text-3xl font-bold text-sport-navy mb-6">Regolamento Sport Network Leonardo</h1>
 

@@ -2,6 +2,11 @@ import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import api from '../api/axios';
 import { useAuthStore } from '../store/authStore';
+import { Header } from '../components/Header';
+import { Button } from '../components/Button';
+import { Badge } from '../components/Badge';
+import { Loading } from '../components/Loading';
+import { Card } from '../components/Card';
 
 interface Booking {
   id: string;
@@ -10,35 +15,32 @@ interface Booking {
     title: string;
     dateTime: string;
     location: string;
+    cancellationDeadlineDays: number;
   };
   amount: number;
   status: string;
   paymentStatus: string;
   createdAt: string;
+  guests?: { firstName: string; lastName: string }[];
 }
 
 export const Bookings = () => {
   const [bookings, setBookings] = useState<Booking[]>([]);
+  const [activeTab, setActiveTab] = useState<'ongoing' | 'past'>('ongoing');
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [selectedBooking, setSelectedBooking] = useState<Booking | null>(null);
   const [showCancelConfirm, setShowCancelConfirm] = useState(false);
   const [cancelling, setCancelling] = useState(false);
   const [cancelError, setCancelError] = useState('');
-  const { logout } = useAuthStore();
   const navigate = useNavigate();
+  const { user: currentUser } = useAuthStore();
 
   useEffect(() => {
     const fetchBookings = async () => {
       try {
         const { data } = await api.get('/bookings/my-bookings');
-        // Sort bookings by event date (upcoming first)
-        const sortedBookings = data.sort((a: Booking, b: Booking) => {
-          const dateA = new Date(a.event.dateTime).getTime();
-          const dateB = new Date(b.event.dateTime).getTime();
-          return dateA - dateB;
-        });
-        setBookings(sortedBookings);
+        setBookings(data);
       } catch (err) {
         setError('Errore nel caricamento delle iscrizioni');
       } finally {
@@ -48,37 +50,43 @@ export const Bookings = () => {
     fetchBookings();
   }, []);
 
-  const handleLogout = () => {
-    logout();
-    navigate('/login');
-  };
+  const sortedAndFilteredBookings = bookings
+    .filter((booking) => {
+      const isPast = new Date(booking.event.dateTime) < new Date();
+      return activeTab === 'ongoing' ? !isPast : isPast;
+    })
+    .sort((a, b) => {
+      const dateA = new Date(a.createdAt).getTime();
+      const dateB = new Date(b.createdAt).getTime();
+      return dateB - dateA; // Most recent booking first
+    });
 
-  const getStatusColor = (status: string) => {
+  const getStatusColor = (status: string): any => {
     switch (status.toLowerCase()) {
       case 'completed':
       case 'confirmed':
-        return 'bg-sport-lime/20 text-sport-lime border-sport-lime';
+        return 'green';
       case 'pending':
-        return 'bg-yellow-100 text-yellow-800 border-yellow-300';
+        return 'yellow';
       case 'cancelled':
-        return 'bg-red-100 text-red-800 border-red-300';
+        return 'red';
       case 'refunded':
-        return 'bg-purple-100 text-purple-800 border-purple-300';
+        return 'purple';
       default:
-        return 'bg-gray-100 text-gray-800 border-gray-300';
+        return 'gray';
     }
   };
 
   const getStatusLabel = (status: string) => {
     switch (status.toLowerCase()) {
       case 'pending':
-        return 'In Attesa';
+        return 'In Attesa di Pagamento';
       case 'confirmed':
-        return 'Confermato';
+        return 'Iscrizione Confermata';
       case 'cancelled':
         return 'Cancellato';
       case 'completed':
-        return 'Completato';
+        return 'Pagamento Completato';
       case 'refunded':
         return 'Rimborsato';
       default:
@@ -100,6 +108,19 @@ export const Bookings = () => {
     setShowCancelConfirm(true);
   };
 
+  const isCancellationAllowed = (booking: Booking) => {
+    if (currentUser?.role !== 'user') return true;
+    
+    const eventDate = new Date(booking.event.dateTime);
+    const now = new Date();
+    const deadlineDays = booking.event.cancellationDeadlineDays || 0;
+    
+    const deadlineDate = new Date(eventDate);
+    deadlineDate.setDate(deadlineDate.getDate() - deadlineDays);
+    
+    return now <= deadlineDate;
+  };
+
   const handleConfirmCancel = async () => {
     if (!selectedBooking) return;
 
@@ -110,12 +131,7 @@ export const Bookings = () => {
 
       // Refresh bookings list
       const { data } = await api.get('/bookings/my-bookings');
-      const sortedBookings = data.sort((a: Booking, b: Booking) => {
-        const dateA = new Date(a.event.dateTime).getTime();
-        const dateB = new Date(b.event.dateTime).getTime();
-        return dateA - dateB;
-      });
-      setBookings(sortedBookings);
+      setBookings(data);
 
       // Close modal
       handleCloseModal();
@@ -128,62 +144,60 @@ export const Bookings = () => {
 
   return (
     <div className="min-h-screen bg-gray-50">
-      {/* Navigation */}
-      <nav className="bg-sport-gradient text-white shadow-lg">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex justify-between items-center h-16">
-            <img
-              src="/logo.png"
-              alt="Sport Network"
-              className="h-14 w-auto cursor-pointer object-contain brightness-0 invert"
-              onClick={() => navigate('/dashboard')}
-            />
-            <div className="flex items-center gap-6">
-              <button onClick={() => navigate('/dashboard')} className="hover:opacity-80 transition-opacity">
-                Eventi
-              </button>
-              <button onClick={() => navigate('/bookings')} className="hover:opacity-80 transition-opacity font-semibold">
-                Le mie iscrizioni
-              </button>
-              <button onClick={() => navigate('/profile')} className="hover:opacity-80 transition-opacity">
-                Profilo
-              </button>
-              <button
-                onClick={handleLogout}
-                className="bg-white/20 backdrop-blur px-4 py-2 rounded-lg hover:bg-white/30 transition-colors"
-              >
-                Logout
-              </button>
-            </div>
-          </div>
-        </div>
-      </nav>
+      <Header />
 
       {/* Main Content */}
       <main className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         <h2 className="text-3xl font-bold text-sport-navy mb-8">Le mie Iscrizioni</h2>
 
+        {/* Tabs */}
+        <div className="flex border-b border-gray-200 mb-8">
+          <button
+            onClick={() => setActiveTab('ongoing')}
+            className={`px-6 py-3 font-semibold text-sm transition-colors relative ${
+              activeTab === 'ongoing' ? 'text-sport-teal' : 'text-gray-500 hover:text-gray-700'
+            }`}
+          >
+            Eventi in corso
+            {activeTab === 'ongoing' && (
+              <div className="absolute bottom-0 left-0 w-full h-0.5 bg-sport-teal"></div>
+            )}
+          </button>
+          <button
+            onClick={() => setActiveTab('past')}
+            className={`px-6 py-3 font-semibold text-sm transition-colors relative ${
+              activeTab === 'past' ? 'text-sport-teal' : 'text-gray-500 hover:text-gray-700'
+            }`}
+          >
+            Eventi trascorsi
+            {activeTab === 'past' && (
+              <div className="absolute bottom-0 left-0 w-full h-0.5 bg-sport-teal"></div>
+            )}
+          </button>
+        </div>
+
         {loading ? (
-          <div className="flex justify-center items-center py-12">
-            <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-sport-teal"></div>
-          </div>
+          <Loading className="py-12 mx-auto" />
         ) : error ? (
           <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-lg">
             {error}
           </div>
-        ) : bookings.length === 0 ? (
+        ) : sortedAndFilteredBookings.length === 0 ? (
           <div className="bg-white p-12 rounded-xl shadow text-center">
-            <p className="text-gray-500 text-lg mb-6">Non sei ancora iscritto a nessun evento.</p>
-            <button
-              onClick={() => navigate('/dashboard')}
-              className="bg-sport-gradient-button text-white px-6 py-3 rounded-lg hover:opacity-90 transition-opacity"
-            >
-              Scopri gli eventi
-            </button>
+            <p className="text-gray-500 text-lg mb-6">
+              {activeTab === 'ongoing' 
+                ? 'Non sei iscritto a nessun evento in corso.' 
+                : 'Non hai eventi passati.'}
+            </p>
+            {activeTab === 'ongoing' && (
+              <Button onClick={() => navigate('/dashboard')}>
+                Scopri gli eventi
+              </Button>
+            )}
           </div>
         ) : (
           <div className="space-y-4">
-            {bookings.map((booking) => {
+            {sortedAndFilteredBookings.map((booking) => {
               const eventDate = new Date(booking.event.dateTime);
               const isPastEvent = eventDate < new Date();
 
@@ -219,6 +233,12 @@ export const Bookings = () => {
                           <span>📝</span>
                           <span>Iscritto il: {new Date(booking.createdAt).toLocaleDateString('it-IT')}</span>
                         </p>
+                        {booking.guests && booking.guests.length > 0 && (
+                          <p className="flex items-center gap-2 text-sport-teal font-semibold">
+                            <span>👤</span>
+                            <span>+1 Ospite: {booking.guests[0].firstName} {booking.guests[0].lastName}</span>
+                          </p>
+                        )}
                       </div>
                       <div className="flex flex-wrap gap-2 mt-3">
                         <span
@@ -296,6 +316,16 @@ export const Bookings = () => {
               <div>
                 <h3 className="text-lg font-semibold text-sport-navy mb-3">Info Prenotazione</h3>
                 <div className="space-y-2">
+                  {selectedBooking.guests && selectedBooking.guests.length > 0 && (
+                    <div className="bg-sport-teal/5 border border-sport-teal/20 rounded-lg p-3 mb-4">
+                      <p className="text-sport-navy font-semibold mb-1 flex items-center gap-2">
+                        <span>👤</span> Ospite Invitato:
+                      </p>
+                      <p className="text-sport-teal font-bold px-7">
+                        {selectedBooking.guests[0].firstName} {selectedBooking.guests[0].lastName}
+                      </p>
+                    </div>
+                  )}
                   <div className="flex items-center justify-between">
                     <span className="text-gray-600">Stato Prenotazione:</span>
                     <span className={`px-3 py-1 text-xs font-bold rounded-full border ${getStatusColor(selectedBooking.status)}`}>
@@ -318,9 +348,13 @@ export const Bookings = () => {
               {/* Cancel Confirmation */}
               {showCancelConfirm && (
                 <div className="bg-red-50 border-2 border-red-200 rounded-lg p-4">
-                  <h4 className="font-semibold text-red-900 mb-2">Conferma Cancellazione</h4>
+                  <h4 className="font-semibold text-red-900 mb-2">
+                    {selectedBooking.status === 'pending' ? 'Annulla Iscrizione non completata' : 'Conferma Cancellazione'}
+                  </h4>
                   <p className="text-red-700 text-sm mb-4">
-                    Sei sicuro di voler cancellare questa prenotazione? Questa azione non può essere annullata.
+                    {selectedBooking.status === 'pending' 
+                      ? 'Sei sicuro di voler annullare questo tentativo di iscrizione?'
+                      : 'Sei sicuro di voler cancellare questa prenotazione? Questa azione non può essere annullata.'}
                   </p>
                   {cancelError && (
                     <div className="bg-red-100 border border-red-300 text-red-700 px-3 py-2 rounded mb-3 text-sm">
@@ -348,18 +382,34 @@ export const Bookings = () => {
 
               {/* Actions */}
               {!showCancelConfirm && (
-                <div className="flex gap-3 pt-4 border-t">
-                  {selectedBooking.status !== 'cancelled' && new Date(selectedBooking.event.dateTime) > new Date() && (
+                <div className="flex flex-col gap-3 pt-4 border-t">
+                  {selectedBooking.status === 'pending' && new Date(selectedBooking.event.dateTime) > new Date() && !showCancelConfirm && (
                     <button
-                      onClick={handleCancelClick}
-                      className="flex-1 bg-red-600 text-white py-3 rounded-lg font-semibold hover:bg-red-700 transition-colors"
+                      onClick={() => navigate(`/events/${selectedBooking.event.id}`)}
+                      className="w-full bg-sport-gradient text-white py-3 rounded-lg font-semibold hover:opacity-90 transition-opacity mb-2"
                     >
-                      Cancella Prenotazione
+                      Completa il Pagamento
                     </button>
+                  )}
+                  {selectedBooking.status !== 'cancelled' && new Date(selectedBooking.event.dateTime) > new Date() && (
+                    <>
+                      {isCancellationAllowed(selectedBooking) ? (
+                        <button
+                          onClick={handleCancelClick}
+                          className="flex-1 bg-red-600 text-white py-3 rounded-lg font-semibold hover:bg-red-700 transition-colors"
+                        >
+                          Cancella Prenotazione
+                        </button>
+                      ) : (
+                        <div className="bg-amber-50 border border-amber-200 text-amber-800 px-4 py-3 rounded-lg text-sm">
+                          Non è più possibile cancellare questa prenotazione. Il termine massimo era {selectedBooking.event.cancellationDeadlineDays} giorni prima dell'evento.
+                        </div>
+                      )}
+                    </>
                   )}
                   <button
                     onClick={handleCloseModal}
-                    className="flex-1 bg-gray-200 text-gray-800 py-3 rounded-lg font-semibold hover:bg-gray-300 transition-colors"
+                    className="w-full bg-gray-200 text-gray-800 py-3 rounded-lg font-semibold hover:bg-gray-300 transition-colors"
                   >
                     Chiudi
                   </button>

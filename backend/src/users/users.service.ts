@@ -6,6 +6,7 @@ import { CreateUserDto } from './dto/create-user.dto';
 import { UpdateUserDto } from './dto/update-user.dto';
 import { Category } from '../categories/entities/category.entity';
 import { SportChampionCandidacy } from './entities/sport-champion-candidacy.entity';
+import { Site } from '../sites/entities/site.entity';
 import { CreateCandidacyDto } from './dto/create-candidacy.dto';
 import { ReviewCandidacyDto } from './dto/review-candidacy.dto';
 import * as bcrypt from 'bcrypt';
@@ -19,6 +20,8 @@ export class UsersService {
     private categoriesRepository: Repository<Category>,
     @InjectRepository(SportChampionCandidacy)
     private candidacyRepository: Repository<SportChampionCandidacy>,
+    @InjectRepository(Site)
+    private sitesRepository: Repository<Site>,
   ) {}
 
   async create(createUserDto: CreateUserDto): Promise<User> {
@@ -33,41 +36,66 @@ export class UsersService {
       });
     }
 
+    // Handle managed categories if provided
+    let managedCategories: Category[] = [];
+    if (createUserDto.managedCategoryIds && createUserDto.managedCategoryIds.length > 0) {
+      managedCategories = await this.categoriesRepository.findBy({
+        id: In(createUserDto.managedCategoryIds),
+      });
+    }
+
     const user = this.usersRepository.create({
       email: createUserDto.email,
       password: hashedPassword,
       firstName: createUserDto.firstName,
       lastName: createUserDto.lastName,
+      employeeId: createUserDto.employeeId,
       role: createUserDto.role,
       sede: createUserDto.sede,
       preferredCategories,
+      managedCategories,
+      sites: await this.sitesRepository.findBy({ id: In(createUserDto.siteIds || []) }),
     });
 
     return this.usersRepository.save(user);
   }
 
   async findAll(): Promise<User[]> {
-    return this.usersRepository.find({ relations: ['preferredCategories'] });
+    return this.usersRepository.find({ relations: ['preferredCategories', 'sites'] });
   }
 
   async findByEmail(email: string): Promise<User | null> {
     return this.usersRepository.findOne({
       where: { email },
-      relations: ['preferredCategories'],
+      relations: ['preferredCategories', 'managedCategories', 'sites'],
     });
   }
 
   async findOne(id: string): Promise<User | null> {
     return this.usersRepository.findOne({
       where: { id },
-      relations: ['preferredCategories'],
+      relations: ['preferredCategories', 'managedCategories', 'sites'],
     });
   }
 
   async update(id: string, updateUserDto: UpdateUserDto) {
-    const user = await this.usersRepository.findOne({ where: { id }, relations: ['preferredCategories'] });
+    const user = await this.usersRepository.findOne({ 
+      where: { id }, 
+      relations: ['preferredCategories', 'managedCategories', 'sites'] 
+    });
     if (!user) {
       throw new NotFoundException(`User with ID ${id} not found`);
+    }
+
+    // Handle sites if provided
+    if (updateUserDto.siteIds !== undefined) {
+      if (updateUserDto.siteIds.length > 0) {
+        user.sites = await this.sitesRepository.findBy({
+          id: In(updateUserDto.siteIds),
+        });
+      } else {
+        user.sites = [];
+      }
     }
 
     // Handle preferred categories if provided
@@ -81,11 +109,23 @@ export class UsersService {
       }
     }
 
+    // Handle managed categories if provided
+    if (updateUserDto.managedCategoryIds !== undefined) {
+      if (updateUserDto.managedCategoryIds.length > 0) {
+        user.managedCategories = await this.categoriesRepository.findBy({
+          id: In(updateUserDto.managedCategoryIds),
+        });
+      } else {
+        user.managedCategories = [];
+      }
+    }
+
     // Update other fields
     Object.assign(user, {
       email: updateUserDto.email ?? user.email,
       firstName: updateUserDto.firstName ?? user.firstName,
       lastName: updateUserDto.lastName ?? user.lastName,
+      employeeId: updateUserDto.employeeId ?? user.employeeId,
       role: updateUserDto.role ?? user.role,
       sede: updateUserDto.sede ?? user.sede,
     });
@@ -101,7 +141,7 @@ export class UsersService {
   async findWithBookings(id: string): Promise<User | null> {
     return this.usersRepository.findOne({
       where: { id },
-      relations: ['preferredCategories', 'bookings', 'bookings.event', 'bookings.event.category'],
+      relations: ['preferredCategories', 'managedCategories', 'bookings', 'bookings.event', 'bookings.event.category'],
     });
   }
 
@@ -140,22 +180,34 @@ export class UsersService {
       throw new NotFoundException(`User with ID ${userId} not found`);
     }
 
-    // Check if user already has a pending candidacy
+    const category = await this.categoriesRepository.findOne({ where: { id: createCandidacyDto.categoryId } });
+    if (!category) {
+      throw new NotFoundException(`Category with ID ${createCandidacyDto.categoryId} not found`);
+    }
+
+    // Check if user already has a pending candidacy for this category
     const existingCandidacy = await this.candidacyRepository.findOne({
-      where: { user: { id: userId }, status: 'pending' },
+      where: { user: { id: userId }, status: 'pending', category: { id: category.id } },
     });
 
     if (existingCandidacy) {
-      throw new BadRequestException('You already have a pending candidacy application');
+      throw new BadRequestException('Hai già una candidatura in sospeso per questa categoria');
     }
 
-    // Check if user is already a sport champion
+    // Check if user is already a sport champion for this category
     if (user.role === 'sport_champion') {
-      throw new BadRequestException('You are already a Sport Champion');
+      const userWithManaged = await this.usersRepository.findOne({
+        where: { id: userId },
+        relations: ['managedCategories'],
+      });
+      if (userWithManaged?.managedCategories.some(c => c.id === category.id)) {
+        throw new BadRequestException('Sei già Sport Champion per questa categoria');
+      }
     }
 
     const candidacy = this.candidacyRepository.create({
       user,
+      category,
       motivation: createCandidacyDto.motivation,
       status: 'pending',
     });
@@ -165,7 +217,7 @@ export class UsersService {
 
   async getAllCandidacies(): Promise<SportChampionCandidacy[]> {
     return this.candidacyRepository.find({
-      relations: ['user', 'reviewedBy'],
+      relations: ['user', 'reviewedBy', 'category'],
       order: { createdAt: 'DESC' },
     });
   }
@@ -173,7 +225,7 @@ export class UsersService {
   async getCandidacy(id: string): Promise<SportChampionCandidacy> {
     const candidacy = await this.candidacyRepository.findOne({
       where: { id },
-      relations: ['user', 'reviewedBy'],
+      relations: ['user', 'reviewedBy', 'category'],
     });
 
     if (!candidacy) {
@@ -190,7 +242,7 @@ export class UsersService {
   ): Promise<SportChampionCandidacy> {
     const candidacy = await this.candidacyRepository.findOne({
       where: { id: candidacyId },
-      relations: ['user'],
+      relations: ['user', 'category'],
     });
 
     if (!candidacy) {
@@ -214,10 +266,22 @@ export class UsersService {
 
     await this.candidacyRepository.save(candidacy);
 
-    // If approved, update user role
+    // If approved, update user role and managed categories
     if (reviewCandidacyDto.status === 'approved') {
-      candidacy.user.role = 'sport_champion';
-      await this.usersRepository.save(candidacy.user);
+      const user = await this.usersRepository.findOne({
+        where: { id: candidacy.user.id },
+        relations: ['managedCategories'],
+      });
+      if (user) {
+        user.role = 'sport_champion';
+        if (!user.managedCategories) {
+          user.managedCategories = [];
+        }
+        if (!user.managedCategories.some(c => c.id === candidacy.category.id)) {
+          user.managedCategories.push(candidacy.category);
+        }
+        await this.usersRepository.save(user);
+      }
     }
 
     return candidacy;
@@ -227,7 +291,50 @@ export class UsersService {
     return this.candidacyRepository.findOne({
       where: { user: { id: userId } },
       order: { createdAt: 'DESC' },
-      relations: ['user', 'reviewedBy'],
+      relations: ['user', 'reviewedBy', 'category'],
     });
+  }
+
+  async addManagedCategory(userId: string, categoryId: number): Promise<User> {
+    const user = await this.usersRepository.findOne({
+      where: { id: userId },
+      relations: ['managedCategories'],
+    });
+    if (!user) {
+      throw new NotFoundException(`User with ID ${userId} not found`);
+    }
+
+    const category = await this.categoriesRepository.findOne({ where: { id: categoryId } });
+    if (!category) {
+      throw new NotFoundException(`Category with ID ${categoryId} not found`);
+    }
+
+    if (!user.managedCategories.some((c) => c.id === categoryId)) {
+      user.managedCategories.push(category);
+      // Automatically ensure role is sport_champion if adding a managed category
+      if (user.role === 'user') {
+        user.role = 'sport_champion';
+      }
+    }
+
+    return this.usersRepository.save(user);
+  }
+
+  async removeManagedCategory(userId: string, categoryId: number): Promise<User> {
+    const user = await this.usersRepository.findOne({
+      where: { id: userId },
+      relations: ['managedCategories'],
+    });
+    if (!user) {
+      throw new NotFoundException(`User with ID ${userId} not found`);
+    }
+
+    user.managedCategories = user.managedCategories.filter((c) => c.id !== categoryId);
+    
+    // Optional: if no more categories are managed, we could revert to 'user' role, 
+    // but usually it's better to keep it manual or leave it as sport_champion.
+    // Let's keep it manual for now.
+
+    return this.usersRepository.save(user);
   }
 }

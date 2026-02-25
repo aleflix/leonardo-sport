@@ -3,11 +3,18 @@ import { useNavigate } from 'react-router-dom';
 import { useAuthStore } from '../store/authStore';
 import axios from '../api/axios';
 import { MapPin, Calendar, Heart, User as UserIcon, Edit2, Save, X, Award } from 'lucide-react';
+import { Header } from '../components/Header';
 
 interface Category {
   id: number;
   name: string;
   description?: string;
+}
+
+interface Site {
+  id: number;
+  name: string;
+  location: string;
 }
 
 interface Candidacy {
@@ -17,10 +24,14 @@ interface Candidacy {
   adminNotes?: string | null;
   createdAt: string;
   reviewedAt?: string;
+  category?: {
+    id: string;
+    name: string;
+  };
 }
 
 export const Profile = () => {
-  const { user: storeUser, setUser, logout } = useAuthStore();
+  const { user: storeUser, setUser } = useAuthStore();
   const navigate = useNavigate();
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -28,17 +39,17 @@ export const Profile = () => {
   const [saving, setSaving] = useState(false);
   const [successMessage, setSuccessMessage] = useState<string | null>(null);
   const [allCategories, setAllCategories] = useState<Category[]>([]);
+  const [allSites, setAllSites] = useState<Site[]>([]);
   const [candidacy, setCandidacy] = useState<Candidacy | null>(null);
-  const [showCandidacyForm, setShowCandidacyForm] = useState(false);
-  const [candidacyMotivation, setCandidacyMotivation] = useState('');
-  const [submittingCandidacy, setSubmittingCandidacy] = useState(false);
 
   // Form state
   const [formData, setFormData] = useState({
     firstName: '',
     lastName: '',
+    employeeId: '',
     email: '',
     sede: '',
+    siteIds: [] as number[],
     preferredCategoryIds: [] as number[],
   });
 
@@ -47,20 +58,24 @@ export const Profile = () => {
     const fetchData = async () => {
       try {
         setLoading(true);
-        const [profileResponse, categoriesResponse] = await Promise.all([
+        const [profileResponse, categoriesResponse, sitesResponse] = await Promise.all([
           axios.get('/users/profile'),
           axios.get('/categories'),
+          axios.get('/sites'),
         ]);
         setUser(profileResponse.data);
         setAllCategories(categoriesResponse.data);
+        setAllSites(sitesResponse.data);
 
         // Initialize form data
         const user = profileResponse.data;
         setFormData({
           firstName: user.firstName || '',
           lastName: user.lastName || '',
+          employeeId: user.employeeId || '',
           email: user.email || '',
           sede: user.sede || '',
+          siteIds: user.sites?.map((s: Site) => s.id) || [],
           preferredCategoryIds: user.preferredCategories?.map((c: Category) => c.id) || [],
         });
 
@@ -114,6 +129,7 @@ export const Profile = () => {
         lastName: storeUser?.lastName || '',
         email: storeUser?.email || '',
         sede: storeUser?.sede || '',
+        siteIds: storeUser?.sites?.map((s) => s.id) || [],
         preferredCategoryIds: storeUser?.preferredCategories?.map((c) => c.id) || [],
       });
       setSuccessMessage(null);
@@ -125,6 +141,14 @@ export const Profile = () => {
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const { name, value } = e.target;
     setFormData((prev) => ({ ...prev, [name]: value }));
+  };
+
+  const handleSiteChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
+    const siteId = parseInt(e.target.value);
+    setFormData((prev) => ({
+      ...prev,
+      siteIds: siteId ? [siteId] : [],
+    }));
   };
 
   const handleCategoryToggle = (categoryId: number) => {
@@ -172,35 +196,6 @@ export const Profile = () => {
     }
   };
 
-  const handleSubmitCandidacy = async () => {
-    try {
-      setSubmittingCandidacy(true);
-      setError(null);
-      setSuccessMessage(null);
-
-      if (candidacyMotivation.trim().length < 20) {
-        setError('La motivazione deve essere di almeno 20 caratteri');
-        return;
-      }
-
-      const response = await axios.post('/users/candidacy/submit', {
-        motivation: candidacyMotivation,
-      });
-
-      setCandidacy(response.data);
-      setShowCandidacyForm(false);
-      setCandidacyMotivation('');
-      setSuccessMessage('Candidatura inviata con successo! Gli amministratori la valuteranno presto.');
-
-      setTimeout(() => setSuccessMessage(null), 5000);
-    } catch (err: any) {
-      console.error('Failed to submit candidacy:', err);
-      setError(err.response?.data?.message || 'Impossibile inviare la candidatura');
-    } finally {
-      setSubmittingCandidacy(false);
-    }
-  };
-
   const getCandidacyStatusColor = (status: string) => {
     switch (status) {
       case 'pending':
@@ -237,36 +232,7 @@ export const Profile = () => {
 
   return (
     <div className="min-h-screen bg-gray-50">
-      {/* Navigation */}
-      <nav className="bg-sport-gradient text-white shadow-lg">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex flex-col sm:flex-row justify-between items-center py-4 sm:h-16 gap-4 sm:gap-0">
-            <img
-              src="/logo.png"
-              alt="Sport Network"
-              className="h-12 sm:h-14 w-auto cursor-pointer object-contain brightness-0 invert"
-              onClick={() => navigate('/dashboard')}
-            />
-            <div className="flex flex-wrap items-center justify-center gap-3 sm:gap-6">
-              <button onClick={() => navigate('/dashboard')} className="hover:opacity-80 transition-opacity text-sm sm:text-base">
-                Eventi
-              </button>
-              <button onClick={() => navigate('/bookings')} className="hover:opacity-80 transition-opacity text-sm sm:text-base">
-                Le mie iscrizioni
-              </button>
-              <button onClick={() => navigate('/profile')} className="hover:opacity-80 transition-opacity font-semibold text-sm sm:text-base">
-                Profilo
-              </button>
-              <button
-                onClick={handleLogout}
-                className="bg-white/20 backdrop-blur px-3 sm:px-4 py-2 rounded-lg hover:bg-white/30 transition-colors text-sm sm:text-base"
-              >
-                Logout
-              </button>
-            </div>
-          </div>
-        </div>
-      </nav>
+      <Header />
 
       {/* Main Content */}
       <main className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
@@ -350,19 +316,36 @@ export const Profile = () => {
                   />
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1">Sede</label>
+                  <label className="block text-sm font-medium text-gray-700 mb-1">Matricola Leonardo *</label>
                   <input
                     type="text"
-                    name="sede"
-                    value={formData.sede}
+                    name="employeeId"
+                    value={formData.employeeId}
                     onChange={handleInputChange}
-                    placeholder="es. Cascina Costa, Vergiate"
                     className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-sport-teal focus:border-transparent"
+                    required
                   />
+                </div>
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-2">Sito Leonardo di appartenenza *</label>
+                  <select
+                    value={formData.siteIds[0] || ''}
+                    onChange={handleSiteChange}
+                    className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-sport-teal focus:border-transparent appearance-none bg-[url('data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20fill%3D%22none%22%20viewBox%3D%220%200%2024%2024%22%20stroke%3D%22%236B7280%22%3E%3Cpath%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20stroke-width%3D%222%22%20d%3D%22m19%209-7%207-7-7%22%2F%3E%3C%2Fsvg%3E')] bg-[length:1.25rem_1.25rem] bg-no-repeat bg-[right_10px_center]"
+                    required
+                  >
+                    <option value="">Seleziona il tuo sito...</option>
+                    {allSites.map((site) => (
+                      <option key={site.id} value={site.id}>
+                        {site.name}
+                      </option>
+                    ))}
+                  </select>
+                  <p className="text-[10px] text-gray-500 mt-1">Seleziona il sito in cui operi prevalentemente.</p>
                 </div>
                 <button
                   onClick={handleSave}
-                  disabled={saving}
+                  disabled={saving || formData.siteIds.length === 0}
                   className="w-full bg-sport-gradient text-white py-3 rounded-lg font-semibold hover:opacity-90 transition-opacity disabled:opacity-50 flex items-center justify-center gap-2"
                 >
                   {saving ? (
@@ -408,6 +391,12 @@ export const Profile = () => {
               <p className="text-xs text-sport-navy uppercase font-semibold mb-2">Stato</p>
               <p className="font-bold text-sport-teal text-base sm:text-lg">Attivo</p>
             </div>
+            <div className="bg-gradient-to-br from-sport-teal/10 to-sport-lime/10 p-4 sm:p-6 rounded-lg">
+              <p className="text-xs text-sport-teal uppercase font-semibold mb-2">Matricola Leonardo</p>
+              <p className="font-bold text-sport-navy text-base sm:text-lg">
+                {storeUser?.employeeId || 'N/D'}
+              </p>
+            </div>
             <div className="bg-gradient-to-br from-sport-lime/10 to-sport-teal/10 p-4 sm:p-6 rounded-lg">
               <p className="text-xs text-sport-teal uppercase font-semibold mb-2 flex items-center gap-1">
                 <Calendar className="w-4 h-4" />
@@ -420,10 +409,12 @@ export const Profile = () => {
             <div className="bg-gradient-to-br from-sport-navy/10 to-sport-lime/10 p-4 sm:p-6 rounded-lg">
               <p className="text-xs text-sport-navy uppercase font-semibold mb-2 flex items-center gap-1">
                 <MapPin className="w-4 h-4" />
-                Sede
+                Sede / Siti
               </p>
               <p className="font-bold text-sport-teal text-base sm:text-lg">
-                {storeUser?.sede || 'Non specificata'}
+                {storeUser?.sites && storeUser.sites.length > 0 
+                  ? storeUser.sites.map(s => s.name).join(', ') 
+                  : (storeUser?.sede || 'Non specificata')}
               </p>
             </div>
           </div>
@@ -489,6 +480,7 @@ export const Profile = () => {
               <div className="space-y-4">
                 <div className={`px-4 py-3 rounded-lg border ${getCandidacyStatusColor(candidacy.status)}`}>
                   <p className="font-semibold">Stato: {getCandidacyStatusLabel(candidacy.status)}</p>
+                  <p className="font-medium text-sm mt-1">Sport: {candidacy.category?.name || 'N/A'}</p>
                   <p className="text-sm mt-1">
                     Inviata il {new Date(candidacy.createdAt).toLocaleDateString('it-IT')}
                   </p>
@@ -518,60 +510,13 @@ export const Profile = () => {
                   </p>
                 )}
               </div>
-            ) : showCandidacyForm ? (
-              <div className="space-y-4">
-                <p className="text-gray-600 text-sm">
-                  Gli Sport Champions hanno la possibilità di gestire gallerie fotografiche degli eventi e creare aggiornamenti per i partecipanti.
-                  Se sei appassionato di sport e vuoi contribuire attivamente alla community, candidati ora!
-                </p>
-
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-2">
-                    Motivazione (minimo 20 caratteri) *
-                  </label>
-                  <textarea
-                    value={candidacyMotivation}
-                    onChange={(e) => setCandidacyMotivation(e.target.value)}
-                    placeholder="Spiega perché vuoi diventare Sport Champion e come pensi di contribuire alla community..."
-                    className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-sport-teal focus:border-transparent resize-none"
-                    rows={6}
-                  />
-                  <p className="text-xs text-gray-500 mt-1">{candidacyMotivation.length} caratteri</p>
-                </div>
-
-                <div className="flex gap-3">
-                  <button
-                    onClick={handleSubmitCandidacy}
-                    disabled={submittingCandidacy || candidacyMotivation.trim().length < 20}
-                    className="flex-1 bg-sport-gradient text-white py-3 rounded-lg font-semibold hover:opacity-90 transition-opacity disabled:opacity-50 flex items-center justify-center gap-2"
-                  >
-                    {submittingCandidacy ? (
-                      <>
-                        <div className="animate-spin rounded-full h-5 w-5 border-2 border-white border-t-transparent"></div>
-                        Invio...
-                      </>
-                    ) : (
-                      'Invia Candidatura'
-                    )}
-                  </button>
-                  <button
-                    onClick={() => {
-                      setShowCandidacyForm(false);
-                      setCandidacyMotivation('');
-                    }}
-                    className="px-6 py-3 bg-gray-200 text-gray-700 rounded-lg font-semibold hover:bg-gray-300 transition-colors"
-                  >
-                    Annulla
-                  </button>
-                </div>
-              </div>
             ) : (
               <div className="space-y-4">
                 <p className="text-gray-600">
                   Gli Sport Champions hanno la possibilità di gestire gallerie fotografiche degli eventi e creare aggiornamenti per i partecipanti.
                 </p>
                 <button
-                  onClick={() => setShowCandidacyForm(true)}
+                  onClick={() => navigate('/candidacy')}
                   className="bg-sport-gradient text-white px-6 py-3 rounded-lg font-semibold hover:opacity-90 transition-opacity flex items-center gap-2"
                 >
                   <Award className="w-5 h-5" />

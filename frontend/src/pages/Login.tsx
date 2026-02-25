@@ -1,7 +1,8 @@
-import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useState, useEffect } from 'react';
+import { useNavigate, Link } from 'react-router-dom';
 import { useAuthStore } from '../store/authStore';
 import api from '../api/axios';
+import { BackButton } from '../components/BackButton';
 
 export const Login = () => {
   const [email, setEmail] = useState('');
@@ -9,7 +10,18 @@ export const Login = () => {
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
   const navigate = useNavigate();
-  const setAuth = useAuthStore((state) => state.setAuth);
+  const { setAuth, token, user } = useAuthStore();
+
+  // Redirect if already logged in
+  useEffect(() => {
+    if (token && user) {
+      if (user.role === 'admin') {
+        navigate('/admin');
+      } else {
+        navigate('/dashboard');
+      }
+    }
+  }, [token, user, navigate]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -19,7 +31,12 @@ export const Login = () => {
     try {
       const { data } = await api.post('/auth/login', { email, password });
       setAuth(data.user, data.access_token);
-      navigate('/dashboard');
+      
+      if (data.user.role === 'admin') {
+        navigate('/admin');
+      } else {
+        navigate('/dashboard');
+      }
     } catch (err: any) {
       setError(err.response?.data?.message || 'Credenziali non valide');
     } finally {
@@ -28,7 +45,10 @@ export const Login = () => {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-sport-navy via-sport-teal to-sport-lime flex items-center justify-center p-4">
+    <div key={token ? 'logged-in' : 'logged-out'} className="min-h-screen bg-gradient-to-br from-sport-navy via-sport-teal to-sport-lime flex items-center justify-center p-4">
+      <div className="absolute top-8 left-8">
+        <BackButton to="/" label="Torna alla home" variant="white" />
+      </div>
       <div className="bg-white rounded-2xl shadow-2xl p-8 w-full max-w-md">
         <div className="text-center mb-8">
           <img
@@ -85,9 +105,60 @@ export const Login = () => {
           </button>
         </form>
 
-        <div className="mt-6 text-center">
-          <a href="/register" className="text-sport-teal hover:text-sport-teal/80 text-sm">
-            Non hai un account? Registrati
+        <div className="mt-6 text-center space-y-4">
+          {/* Demo Accounts - Moved up and made primary */}
+          <div className="p-4 bg-gray-50 rounded-xl border border-gray-100">
+            <p className="text-[10px] text-gray-400 mb-3 font-bold uppercase tracking-widest text-center">Accesso Rapido Demo</p>
+            <div className="flex flex-col gap-2">
+              <button 
+                type="button"
+                className="p-3 rounded-lg bg-white border border-gray-200 shadow-sm hover:border-sport-teal hover:shadow-md transition-all text-left flex items-center justify-between"
+                onClick={() => {
+                  setEmail('admin@leonardo.com');
+                  setPassword('password123');
+                }}
+              >
+                <div>
+                  <p className="text-[10px] text-sport-navy font-bold uppercase">Admin (Sport Manager)</p>
+                  <p className="text-xs text-gray-600 truncate font-medium">admin@leonardo.com</p>
+                </div>
+                <p className="text-[10px] text-gray-400 font-mono">password123</p>
+              </button>
+              
+              <button 
+                type="button"
+                className="p-3 rounded-lg bg-white border border-gray-200 shadow-sm hover:border-sport-teal hover:shadow-md transition-all text-left flex items-center justify-between"
+                onClick={() => {
+                  setEmail('champion@leonardo.com');
+                  setPassword('password123');
+                }}
+              >
+                <div>
+                  <p className="text-[10px] text-sport-navy font-bold uppercase">Organizzatore (Sport Champion)</p>
+                  <p className="text-xs text-gray-600 truncate font-medium">champion@leonardo.com</p>
+                </div>
+                <p className="text-[10px] text-gray-400 font-mono">password123</p>
+              </button>
+
+              <button 
+                type="button"
+                className="p-3 rounded-lg bg-white border border-gray-200 shadow-sm hover:border-sport-teal hover:shadow-md transition-all text-left flex items-center justify-between"
+                onClick={() => {
+                  setEmail('atleta@leonardo.com');
+                  setPassword('password123');
+                }}
+              >
+                <div>
+                  <p className="text-[10px] text-sport-navy font-bold uppercase">Utente (Atleta)</p>
+                  <p className="text-xs text-gray-600 truncate font-medium">atleta@leonardo.com</p>
+                </div>
+                <p className="text-[10px] text-gray-400 font-mono">password123</p>
+              </button>
+            </div>
+          </div>
+
+          <a href="/register" className="text-sport-teal hover:text-sport-teal/80 text-sm block font-medium">
+            Non hai un account? <span className="underline">Registrati</span>
           </a>
         </div>
       </div>
